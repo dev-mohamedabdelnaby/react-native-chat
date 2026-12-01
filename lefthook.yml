@@ -1,0 +1,14 @@
+commit-msg:
+  commands:
+    commitlint:
+      run: npx commitlint --edit {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{js,ts,tsx}"
+      run: npx eslint {staged_files}
+    types:
+      glob: "*.{ts,tsx}"
+      run: npx tsc --noEmit

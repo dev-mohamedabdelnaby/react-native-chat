@@ -1,1 +1,1 @@
-export { NativeChatView } from './NativeChatView';
+export { ChatScreen } from './ChatScreen';

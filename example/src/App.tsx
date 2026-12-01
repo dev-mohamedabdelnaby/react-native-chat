@@ -1,10 +1,10 @@
 import { View, StyleSheet } from 'react-native';
-import { NativeChatView } from '@labayh-healthcare/native-chat';
+import { ChatScreen } from '@labayh-healthcare/native-chat';
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <NativeChatView color="#32a852" style={styles.box} />
+      <ChatScreen color="#32a852" style={styles.box} />
     </View>
   );
 }

@@ -8,4 +8,4 @@ interface NativeProps extends ViewProps {
   color?: ColorValue;
 }
 
-export default codegenNativeComponent<NativeProps>('NativeChatView');
+export default codegenNativeComponent<NativeProps>('ChatScreen');
