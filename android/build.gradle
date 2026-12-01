@@ -18,10 +18,13 @@ ext.ReactNativeChat = [
   minSdkVersion: 24,
   compileSdkVersion: 37,
   composeBomVersion: "2026.09.00",
+  materialIconsExtendedVersion: "1.7.8",
   activityComposeVersion: "1.13.0",
   // What activity-compose 1.13.0 brings; the host routes the back key with it.
   navigationEventVersion: "1.0.0",
-  lifecycleVersion: "2.11.0"
+  lifecycleVersion: "2.11.0",
+  // Loads and caches bubble images; writing one by hand is far more code than it buys.
+  coilVersion: "3.4.0"
 ]
 
 ext.getExtOrDefault = { prop ->
@@ -68,9 +71,13 @@ dependencies {
   implementation "androidx.compose.ui:ui-graphics"
   implementation "androidx.compose.foundation:foundation"
   implementation "androidx.compose.material3:material3"
+  // The `icon` prop is keyed by SF Symbol name, so the whole Material set has to be reachable.
+  implementation "androidx.compose.material:material-icons-extended:${getExtOrDefault("materialIconsExtendedVersion")}"
   implementation "androidx.activity:activity-compose:${getExtOrDefault("activityComposeVersion")}"
   implementation "androidx.navigationevent:navigationevent-compose:${getExtOrDefault("navigationEventVersion")}"
   implementation "androidx.lifecycle:lifecycle-runtime-ktx:${getExtOrDefault("lifecycleVersion")}"
+  implementation "io.coil-kt.coil3:coil-compose:${getExtOrDefault("coilVersion")}"
+  implementation "io.coil-kt.coil3:coil-network-okhttp:${getExtOrDefault("coilVersion")}"
 
   testImplementation "junit:junit:4.13.2"
   // The real org.json: android.jar's is a stub in unit tests.

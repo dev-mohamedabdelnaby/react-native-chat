@@ -9,6 +9,12 @@ import UIKit
 /// in both libraries, and the comments record why each of them is not the obvious thing.
 @objc public final class ChatScreenHost: UIView {
   @objc public var onBack: (() -> Void)?
+  @objc public var onLoadMore: (() -> Void)?
+  @objc public var onOpenMedia: ((String) -> Void)?
+  @objc public var onRetry: ((String) -> Void)?
+  @objc public var onJumpTo: ((String) -> Void)?
+  @objc public var onCardAction: ((String, String) -> Void)?
+  @objc public var onReact: ((String, String) -> Void)?
 
   private let model = ChatScreenModel()
   private lazy var controller = UIHostingController(rootView: ChatScreenRoot(model: model, host: self))
@@ -26,6 +32,42 @@ import UIKit
   @objc public var title: String {
     get { model.title }
     set { model.title = newValue }
+  }
+
+  /// The presence line under the title.
+  @objc public var subtitle: String {
+    get { model.subtitle }
+    set { model.subtitle = newValue }
+  }
+
+  /// A URI for the header avatar; `''` falls back to the title's initials.
+  @objc public var avatarUri: String {
+    get { model.avatarUri }
+    set { model.avatarUri = newValue }
+  }
+
+  /// `'system' | 'ltr' | 'rtl'`.
+  @objc public var layoutDirection: String = "system" {
+    didSet {
+      model.direction = switch layoutDirection {
+      case "ltr": LayoutDirection.leftToRight
+      case "rtl": LayoutDirection.rightToLeft
+      default: nil
+      }
+    }
+  }
+
+  /// Routes what a bubble asks for to the JS event for it.
+  fileprivate func handle(_ action: ChatAction) {
+    switch action {
+    case .loadMore: onLoadMore?()
+    case .back: onBack?()
+    case let .openMedia(id): onOpenMedia?(id)
+    case let .retry(id): onRetry?(id)
+    case let .jumpTo(id): onJumpTo?(id)
+    case let .card(messageId, actionId): onCardAction?(messageId, actionId)
+    case let .react(messageId, emoji): onReact?(messageId, emoji)
+    }
   }
 
   /// `'system' | 'light' | 'dark'`.
@@ -145,7 +187,11 @@ import UIKit
 final class ChatScreenModel: ObservableObject {
   @Published var messages: [ChatMessage] = []
   @Published var title = ""
+  @Published var subtitle = ""
+  @Published var avatarUri = ""
   @Published var colorScheme: ColorScheme?
+  /// nil follows the system (and React Native's own direction above this view).
+  @Published var direction: LayoutDirection?
 }
 
 /// The window styles mounted screens ask for. The latest request wins; when no screen asks any
@@ -233,9 +279,19 @@ extension UITraitOverrides {
 struct ChatScreenRoot: View {
   @ObservedObject var model: ChatScreenModel
   weak var host: ChatScreenHost?
+  /// The direction above this view, used when the prop is `'system'`.
+  @Environment(\.layoutDirection) private var systemDirection
 
   var body: some View {
-    ChatList(messages: model.messages)
-      .preferredColorScheme(model.colorScheme)
+    VStack(spacing: 0) {
+      ChatHeader(
+        title: model.title,
+        subtitle: model.subtitle,
+        avatarUri: model.avatarUri,
+        onBack: host.map { host in { host.handle(.back) } })
+      ChatList(messages: model.messages) { host?.handle($0) }
+    }
+    .preferredColorScheme(model.colorScheme)
+    .environment(\.layoutDirection, model.direction ?? systemDirection)
   }
 }

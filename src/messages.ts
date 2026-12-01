@@ -17,6 +17,24 @@ type Sent = Common & {
   pinned?: boolean;
   /** Upload or download progress, 0..1. Omit when the message is settled. */
   progress?: number;
+  replyTo?: ReplyRef;
+  reactions?: Reaction[];
+};
+
+/** The quoted message shown above a reply. The app supplies the preview; the library does not
+ *  look the original up, so a reply to a message outside the loaded window still renders. */
+export type ReplyRef = {
+  id: string;
+  senderLabel?: string;
+  /** One line of preview text: the original's text, or a word for its kind ("Photo", "Voice"). */
+  preview: string;
+};
+
+export type Reaction = {
+  emoji: string;
+  count: number;
+  /** This user reacted with it, so it draws selected. */
+  mine?: boolean;
 };
 
 export type AlbumItem = {
@@ -25,6 +43,13 @@ export type AlbumItem = {
   width?: number;
   height?: number;
   duration?: number;
+};
+
+/** One button on a `card`. `id` comes back in `onCardAction`; the library never acts on it. */
+export type CardAction = {
+  id: string;
+  label: string;
+  style?: 'default' | 'primary' | 'danger';
 };
 
 export type ChatMessage =
@@ -59,6 +84,20 @@ export type ChatMessage =
       size: number;
       mime?: string;
     })
+  /** An app-specific message drawn natively from data: the escape hatch for domain messages
+   *  (a prescription, a transfer request, a vote) that cannot be a React component inside a
+   *  native screen. Heavier ones should be a short card whose action opens the app's own screen. */
+  | (Sent & {
+      kind: 'card';
+      title: string;
+      /** An SF Symbol name; Android maps it to its Material counterpart. */
+      icon?: string;
+      lines?: string[];
+      actions?: CardAction[];
+      tone?: 'neutral' | 'info' | 'warning' | 'danger';
+    })
   | (Sent & { kind: 'deleted'; text: string })
   | (Common & { kind: 'day'; label: string })
   | (Common & { kind: 'system'; text: string });
+
+export type ChatMessageKind = ChatMessage['kind'];

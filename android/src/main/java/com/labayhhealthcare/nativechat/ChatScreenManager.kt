@@ -32,12 +32,30 @@ internal class ChatScreenManager :
     view?.title = value.orEmpty()
   }
 
+  override fun setSubtitle(view: ChatScreenView?, value: String?) {
+    view?.subtitle = value.orEmpty()
+  }
+
+  override fun setAvatar(view: ChatScreenView?, value: String?) {
+    view?.avatarUri = value.orEmpty()
+  }
+
   override fun setAppearance(view: ChatScreenView?, value: String?) {
     view?.appearance = value ?: "system"
   }
 
+  override fun setLayoutDirection(view: ChatScreenView?, value: String?) {
+    view?.jsLayoutDirection = value ?: "system"
+  }
+
   override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> = mapOf(
     ChatScreenView.EVENT_BACK to mapOf("registrationName" to "onBack"),
+    ChatScreenView.EVENT_LOAD_MORE to mapOf("registrationName" to "onLoadMore"),
+    ChatScreenView.EVENT_OPEN_MEDIA to mapOf("registrationName" to "onOpenMedia"),
+    ChatScreenView.EVENT_RETRY to mapOf("registrationName" to "onRetry"),
+    ChatScreenView.EVENT_JUMP_TO to mapOf("registrationName" to "onJumpTo"),
+    ChatScreenView.EVENT_CARD_ACTION to mapOf("registrationName" to "onCardAction"),
+    ChatScreenView.EVENT_REACT to mapOf("registrationName" to "onReact"),
   )
 
   companion object {

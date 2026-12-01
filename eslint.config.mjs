@@ -24,6 +24,6 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['node_modules/', 'lib/', 'example/dist/'],
+    ignores: ['node_modules/', 'lib/', 'example/dist/', 'android/build/', 'example/android/build/', 'example/ios/build/', 'example/ios/Pods/'],
   },
 ]);

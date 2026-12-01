@@ -77,3 +77,8 @@ nitrogen/
 
 # build output
 lib/
+
+# JS bundled into the example APK for offline runs
+example/android/app/src/main/assets/index.android.bundle
+example/android/app/src/main/res/drawable-*/
+example/android/app/src/main/res/raw/
