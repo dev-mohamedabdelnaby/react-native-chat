@@ -1,39 +1,44 @@
 package com.labayhhealthcare.nativechat
 
-import android.graphics.Color
 import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.ViewManagerDelegate
-import com.facebook.react.uimanager.annotations.ReactProp
-import com.facebook.react.viewmanagers.ChatScreenManagerInterface
 import com.facebook.react.viewmanagers.ChatScreenManagerDelegate
+import com.facebook.react.viewmanagers.ChatScreenManagerInterface
 
 @ReactModule(name = ChatScreenManager.NAME)
-class ChatScreenManager : SimpleViewManager<ChatScreenView>(),
-  ChatScreenManagerInterface<ChatScreenView> {
-  private val mDelegate: ViewManagerDelegate<ChatScreenView>
+internal class ChatScreenManager :
+  SimpleViewManager<ChatScreenView>(), ChatScreenManagerInterface<ChatScreenView> {
 
-  init {
-    mDelegate = ChatScreenManagerDelegate(this)
+  private val delegate: ViewManagerDelegate<ChatScreenView> = ChatScreenManagerDelegate(this)
+
+  override fun getDelegate(): ViewManagerDelegate<ChatScreenView> = delegate
+
+  override fun getName(): String = NAME
+
+  public override fun createViewInstance(context: ThemedReactContext) = ChatScreenView(context)
+
+  override fun onDropViewInstance(view: ChatScreenView) {
+    super.onDropViewInstance(view)
+    view.dispose()
   }
 
-  override fun getDelegate(): ViewManagerDelegate<ChatScreenView>? {
-    return mDelegate
+  override fun setMessages(view: ChatScreenView?, value: String?) {
+    view?.messagesJson = value.orEmpty()
   }
 
-  override fun getName(): String {
-    return NAME
+  override fun setTitle(view: ChatScreenView?, value: String?) {
+    view?.title = value.orEmpty()
   }
 
-  public override fun createViewInstance(context: ThemedReactContext): ChatScreenView {
-    return ChatScreenView(context)
+  override fun setAppearance(view: ChatScreenView?, value: String?) {
+    view?.appearance = value ?: "system"
   }
 
-  @ReactProp(name = "color")
-  override fun setColor(view: ChatScreenView?, color: Int?) {
-    view?.setBackgroundColor(color ?: Color.TRANSPARENT)
-  }
+  override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> = mapOf(
+    ChatScreenView.EVENT_BACK to mapOf("registrationName" to "onBack"),
+  )
 
   companion object {
     const val NAME = "ChatScreen"

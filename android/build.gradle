@@ -1,6 +1,27 @@
+buildscript {
+  // The Compose compiler plugin must match the Kotlin version used by the app.
+  def kotlinVersion = rootProject.ext.has("kotlinVersion")
+    ? rootProject.ext.get("kotlinVersion")
+    : (rootProject.findProperty("android.kotlinVersion") ?: "2.2.0")
+
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath("org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:${kotlinVersion}")
+  }
+}
+
 ext.ReactNativeChat = [
   minSdkVersion: 24,
-  compileSdkVersion: 37
+  compileSdkVersion: 37,
+  composeBomVersion: "2026.09.00",
+  activityComposeVersion: "1.13.0",
+  // What activity-compose 1.13.0 brings; the host routes the back key with it.
+  navigationEventVersion: "1.0.0",
+  lifecycleVersion: "2.11.0"
 ]
 
 ext.getExtOrDefault = { prop ->
@@ -11,13 +32,13 @@ ext.getExtOrDefault = { prop ->
   return ReactNativeChat[prop]
 }
 
-
 apply plugin: "com.android.library"
 
 if (project.extensions.findByName("kotlin") == null) {
   apply plugin: "kotlin-android"
 }
 
+apply plugin: "org.jetbrains.kotlin.plugin.compose"
 
 apply plugin: "com.facebook.react"
 
@@ -29,8 +50,29 @@ android {
   defaultConfig {
     minSdkVersion getExtOrDefault("minSdkVersion")
   }
+
+  buildFeatures {
+    compose true
+  }
+
+  testOptions {
+    unitTests.includeAndroidResources = true
+  }
 }
 
 dependencies {
   implementation "com.facebook.react:react-android"
+
+  implementation platform("androidx.compose:compose-bom:${getExtOrDefault("composeBomVersion")}")
+  implementation "androidx.compose.ui:ui"
+  implementation "androidx.compose.ui:ui-graphics"
+  implementation "androidx.compose.foundation:foundation"
+  implementation "androidx.compose.material3:material3"
+  implementation "androidx.activity:activity-compose:${getExtOrDefault("activityComposeVersion")}"
+  implementation "androidx.navigationevent:navigationevent-compose:${getExtOrDefault("navigationEventVersion")}"
+  implementation "androidx.lifecycle:lifecycle-runtime-ktx:${getExtOrDefault("lifecycleVersion")}"
+
+  testImplementation "junit:junit:4.13.2"
+  // The real org.json: android.jar's is a stub in unit tests.
+  testImplementation "org.json:json:20250517"
 }
