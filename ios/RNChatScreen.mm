@@ -83,6 +83,14 @@ static NSString *RNChatScreenString(const std::string &value)
       RNChatScreenEmitter(emitter)
       emitter->onReact({.messageId = messageId.UTF8String, .emoji = emoji.UTF8String});
     };
+    _host.onMenuAction = ^(NSString *messageId, NSString *action) {
+      RNChatScreenEmitter(emitter)
+      emitter->onMenuAction({.messageId = messageId.UTF8String, .action = action.UTF8String});
+    };
+    _host.onDelete = ^(NSString *messageIds, BOOL forEveryone) {
+      RNChatScreenEmitter(emitter)
+      emitter->onDelete({.messageIds = messageIds.UTF8String, .forEveryone = (bool)forEveryone});
+    };
 #undef RNChatScreenEmitter
     [self addSubview:_host];
   }

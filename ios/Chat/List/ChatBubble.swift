@@ -169,6 +169,9 @@ struct ChatBubble: View {
 enum ChatAction: Equatable {
   case loadMore
   case back
+  /// A bubble was long-pressed, with its frame in the screen's coordinate space.
+  case longPress(id: String, frame: CGRect)
+  case toggleSelected(String)
   case openMedia(String)
   case retry(String)
   case jumpTo(String)

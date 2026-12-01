@@ -1,15 +1,22 @@
 import SwiftUI
 
-/// The thread: separators, grouped bubbles, and the jump-to-latest button.
+/// The name of the coordinate space the context menu positions itself in.
+let chatSpace = "chatScreen"
+
+/// The thread: separators, grouped bubbles, the dust animation and the jump-to-latest behaviour.
 ///
 /// Not inverted. An inverted list is the usual trick for chat, but it flips every row's transform,
 /// which fights RTL and makes the delete animation harder to reason about. Instead the list starts
 /// pinned to the newest row and stays there while new rows arrive.
 struct ChatList: View {
   let messages: [ChatMessage]
+  /// Messages whose dust animation is running. They still occupy their row until JS drops them.
+  let dusting: Set<String>
+  let selected: Set<String>
+  let selecting: Bool
   let onAction: (ChatAction) -> Void
 
-  @State private var atBottom = true
+  private let bottomAnchor = "chat.bottom"
 
   private var newestId: String? { messages.last?.id }
 
@@ -41,8 +48,6 @@ struct ChatList: View {
     }
   }
 
-  private let bottomAnchor = "chat.bottom"
-
   @ViewBuilder
   private func row(_ message: ChatMessage, previous: ChatMessage?, next: ChatMessage?, width: CGFloat) -> some View {
     switch message.payload {
@@ -54,13 +59,92 @@ struct ChatList: View {
       // A spacer with a minLength, not `.frame(maxWidth:)`: that one *expands* flexible content
       // such as Text to the cap, so every bubble came out full width. A spacer leaves the bubble
       // hugging its content and still stops it crossing the cap.
-      HStack(spacing: 0) {
+      HStack(spacing: 8) {
+        if selecting {
+          Image(systemName: selected.contains(message.id) ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(selected.contains(message.id) ? Color.accentColor : Color.secondary)
+        }
         if message.mine { Spacer(minLength: width * (1 - ChatTheme.bubbleMaxWidthFraction)) }
-        ChatBubble(message: message, endsGroup: !(next?.continues(message) ?? false), onAction: onAction)
+        DustableBubble(
+          message: message,
+          endsGroup: !(next?.continues(message) ?? false),
+          dusting: dusting.contains(message.id),
+          onAction: onAction)
         if !message.mine { Spacer(minLength: width * (1 - ChatTheme.bubbleMaxWidthFraction)) }
       }
       .padding(.top, message.continues(previous) ? ChatTheme.tightGap : ChatTheme.looseGap)
+      .contentShape(Rectangle())
+      .onTapGesture { if selecting { onAction(.toggleSelected(message.id)) } }
     }
+  }
+}
+
+/// A bubble that can turn to dust in place.
+///
+/// The row keeps its height while the dust runs: JS still has the message, and collapsing the row
+/// first would yank the rest of the thread up before the particles have left.
+struct DustableBubble: View {
+  let message: ChatMessage
+  let endsGroup: Bool
+  let dusting: Bool
+  let onAction: (ChatAction) -> Void
+
+  @State private var particles: [DustParticle] = []
+  @State private var dustStart: Date?
+  @State private var fading = false
+  @State private var size: CGSize = .zero
+  @State private var frame: CGRect = .zero
+
+  private var bubble: some View {
+    ChatBubble(message: message, endsGroup: endsGroup, onAction: onAction)
+  }
+
+  var body: some View {
+    bubble
+      .opacity(particles.isEmpty ? (fading ? 0 : 1) : 0)
+      .scaleEffect(fading ? 0.9 : 1)
+      .background(
+        GeometryReader { geometry in
+          Color.clear
+            .onAppear {
+              size = geometry.size
+              frame = geometry.frame(in: .named(chatSpace))
+            }
+            .onChange(of: geometry.frame(in: .named(chatSpace))) { frame = $0 }
+        }
+      )
+      .overlay(alignment: .topLeading) {
+        if let dustStart, !particles.isEmpty {
+          DustView(particles: particles, cell: Dust.cell(for: size), start: dustStart)
+            .frame(width: size.width, height: size.height)
+        }
+      }
+      .onLongPressGesture(minimumDuration: 0.35) {
+        onAction(.longPress(id: message.id, frame: frame))
+      }
+      .onChange(of: dusting) { started in
+        guard started else { return }
+        burst()
+      }
+  }
+
+  @MainActor
+  private func burst() {
+    guard size.width > 1, size.height > 1 else { return fade() }
+    // Pinned to the size the list gave it: rendered unconstrained, a bubble's spacers expand and
+    // the snapshot does not match what is on screen.
+    let renderer = ImageRenderer(content: bubble.frame(width: size.width, height: size.height))
+    renderer.scale = UIScreen.main.scale
+    guard let image = renderer.cgImage else { return fade() }
+    particles = DustParticle.cloud(from: image, size: size)
+    guard !particles.isEmpty else { return fade() }
+    dustStart = Date()
+  }
+
+  /// If the snapshot fails there is still a message to remove, and it must not just blink out.
+  private func fade() {
+    withAnimation(.easeOut(duration: Dust.duration * 0.6)) { fading = true }
   }
 }
 

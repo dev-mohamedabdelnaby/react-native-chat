@@ -30,6 +30,15 @@ export interface NativeProps extends ViewProps {
   onReact?: CodegenTypes.DirectEventHandler<
     Readonly<{ messageId: string; emoji: string }>
   >;
+  /** Reply, copy, save, edit, pin or forward was picked in the long-press menu. */
+  onMenuAction?: CodegenTypes.DirectEventHandler<
+    Readonly<{ messageId: string; action: string }>
+  >;
+  /** The dust animation has finished: the app should now drop these ids from `messages`.
+   *  `messageIds` is a JSON array, since codegen carries only flat scalars. */
+  onDelete?: CodegenTypes.DirectEventHandler<
+    Readonly<{ messageIds: string; forEveryone: boolean }>
+  >;
 }
 
 export default codegenNativeComponent<NativeProps>('ChatScreen');

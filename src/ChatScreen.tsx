@@ -3,6 +3,9 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import NativeChatScreen from './ChatScreenNativeComponent';
 import type { ChatMessage } from './messages';
 
+/** What the long-press menu can pick, other than delete and select, which the screen handles. */
+export type MenuAction = 'reply' | 'copy' | 'save' | 'edit' | 'pin' | 'forward';
+
 export type ChatScreenProps = {
   messages: ChatMessage[];
   title?: string;
@@ -20,6 +23,11 @@ export type ChatScreenProps = {
   onJumpTo?: (messageId: string) => void;
   onCardAction?: (messageId: string, actionId: string) => void;
   onReact?: (messageId: string, emoji: string) => void;
+  /** Reply, copy, save, edit, pin or forward was picked in the long-press menu. */
+  onMenuAction?: (messageId: string, action: MenuAction) => void;
+  /** The dust animation has finished. Drop these ids from `messages`; the rows are still on
+   *  screen until you do, which is what keeps the thread from jumping mid-animation. */
+  onDelete?: (messageIds: string[], forEveryone: boolean) => void;
 
   /** Required in practice: the native screen has no intrinsic size, so without a sizing style it
    *  is 0 x 0 and blank. */
@@ -36,6 +44,8 @@ export function ChatScreen({
   onJumpTo,
   onCardAction,
   onReact,
+  onMenuAction,
+  onDelete,
   ...rest
 }: ChatScreenProps) {
   const json = useMemo(() => JSON.stringify(messages), [messages]);
@@ -55,6 +65,22 @@ export function ChatScreen({
       onReact={
         onReact &&
         ((e) => onReact(e.nativeEvent.messageId, e.nativeEvent.emoji))
+      }
+      onMenuAction={
+        onMenuAction &&
+        ((e) =>
+          onMenuAction(
+            e.nativeEvent.messageId,
+            e.nativeEvent.action as MenuAction
+          ))
+      }
+      onDelete={
+        onDelete &&
+        ((e) =>
+          onDelete(
+            JSON.parse(e.nativeEvent.messageIds),
+            e.nativeEvent.forEveryone
+          ))
       }
     />
   );

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
 import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
 
@@ -126,6 +127,8 @@ const MESSAGES: ChatMessage[] = [
 ];
 
 export default function App() {
+  const [messages, setMessages] = useState(MESSAGES);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="default" />
@@ -133,7 +136,14 @@ export default function App() {
         style={styles.chat}
         title="Ahmed Mahmoud"
         subtitle="online"
-        messages={MESSAGES}
+        messages={messages}
+        onMenuAction={(id, action) => console.log('menu', action, id)}
+        // The dust has already finished when this fires, so dropping the rows here is what
+        // closes the gap.
+        onDelete={(ids, forEveryone) => {
+          console.log('delete', ids, 'forEveryone', forEveryone);
+          setMessages((current) => current.filter((m) => !ids.includes(m.id)));
+        }}
         onBack={() => console.log('back')}
         onLoadMore={() => console.log('load more')}
         onOpenMedia={(id) => console.log('open media', id)}

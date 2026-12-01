@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 import UIKit
 
@@ -15,6 +16,9 @@ import UIKit
   @objc public var onJumpTo: ((String) -> Void)?
   @objc public var onCardAction: ((String, String) -> Void)?
   @objc public var onReact: ((String, String) -> Void)?
+  /// `messageIds` is a JSON array: codegen carries only flat scalars.
+  @objc public var onDelete: ((String, Bool) -> Void)?
+  @objc public var onMenuAction: ((String, String) -> Void)?
 
   private let model = ChatScreenModel()
   private lazy var controller = UIHostingController(rootView: ChatScreenRoot(model: model, host: self))
@@ -57,8 +61,20 @@ import UIKit
     }
   }
 
+  /// `ids` goes over as a JSON array; codegen carries only flat scalars.
+  func delete(_ ids: [String], forEveryone: Bool) {
+    guard let data = try? JSONSerialization.data(withJSONObject: ids),
+          let json = String(data: data, encoding: .utf8)
+    else { return }
+    onDelete?(json, forEveryone)
+  }
+
+  func menuAction(_ messageId: String, _ action: String) {
+    onMenuAction?(messageId, action)
+  }
+
   /// Routes what a bubble asks for to the JS event for it.
-  fileprivate func handle(_ action: ChatAction) {
+  func handle(_ action: ChatAction) {
     switch action {
     case .loadMore: onLoadMore?()
     case .back: onBack?()
@@ -67,6 +83,8 @@ import UIKit
     case let .jumpTo(id): onJumpTo?(id)
     case let .card(messageId, actionId): onCardAction?(messageId, actionId)
     case let .react(messageId, emoji): onReact?(messageId, emoji)
+    // Handled inside the SwiftUI tree; they never reach the host.
+    case .longPress, .toggleSelected: break
     }
   }
 
@@ -272,26 +290,5 @@ extension UITraitOverrides {
     set {
       if let newValue { userInterfaceStyle = newValue } else { remove(UITraitUserInterfaceStyle.self) }
     }
-  }
-}
-
-/// The hosted chat.
-struct ChatScreenRoot: View {
-  @ObservedObject var model: ChatScreenModel
-  weak var host: ChatScreenHost?
-  /// The direction above this view, used when the prop is `'system'`.
-  @Environment(\.layoutDirection) private var systemDirection
-
-  var body: some View {
-    VStack(spacing: 0) {
-      ChatHeader(
-        title: model.title,
-        subtitle: model.subtitle,
-        avatarUri: model.avatarUri,
-        onBack: host.map { host in { host.handle(.back) } })
-      ChatList(messages: model.messages) { host?.handle($0) }
-    }
-    .preferredColorScheme(model.colorScheme)
-    .environment(\.layoutDirection, model.direction ?? systemDirection)
   }
 }
