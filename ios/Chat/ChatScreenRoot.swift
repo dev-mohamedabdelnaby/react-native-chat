@@ -12,6 +12,8 @@ struct ChatScreenRoot: View {
 
   @State private var menu: MenuTarget?
   @State private var confirmingDelete: [String]?
+  /// Where the menu was, so the confirmation takes its place.
+  @State private var confirmAnchor: CGRect?
   @State private var dusting: Set<String> = []
   @State private var selected: Set<String> = []
   @State private var selecting = false
@@ -32,7 +34,10 @@ struct ChatScreenRoot: View {
           SelectionBar(
             count: selected.count,
             onCancel: endSelection,
-            onDelete: { confirmingDelete = Array(selected) })
+            onDelete: {
+          confirmAnchor = nil
+          confirmingDelete = Array(selected)
+        })
         } else {
           ChatHeader(
             title: model.title,
@@ -59,7 +64,7 @@ struct ChatScreenRoot: View {
       }
 
       if let ids = confirmingDelete {
-        deleteSheet(ids)
+        deleteSheet(ids, at: confirmAnchor)
       }
     }
     .coordinateSpace(name: chatSpace)
@@ -85,6 +90,7 @@ struct ChatScreenRoot: View {
   private func pick(_ item: MenuItem, on message: ChatMessage) {
     switch item {
     case .delete:
+      confirmAnchor = menu?.frame
       confirmingDelete = [message.id]
     case .select:
       selecting = true
@@ -94,22 +100,29 @@ struct ChatScreenRoot: View {
     }
   }
 
-  private func deleteSheet(_ ids: [String]) -> some View {
-    ZStack(alignment: .bottom) {
-      Color.black.opacity(0.25)
-        .ignoresSafeArea()
-        .onTapGesture { confirmingDelete = nil }
-      DeleteConfirm(
-        otherPartyLabel: model.title.isEmpty ? "everyone" : model.title,
-        canDeleteForEveryone: ids.allSatisfy { id in
-          model.messages.first(where: { $0.id == id })?.mine ?? false
-        },
-        onDelete: { forEveryone in
-          confirmingDelete = nil
-          runDust(ids, forEveryone: forEveryone)
-        },
-        onCancel: { confirmingDelete = nil })
-      .padding(.bottom, 28)
+  private func deleteSheet(_ ids: [String], at anchor: CGRect?) -> some View {
+    GeometryReader { geometry in
+      ZStack(alignment: .topLeading) {
+        Color.black.opacity(0.62)
+          .ignoresSafeArea()
+          .onTapGesture { confirmingDelete = nil }
+        DeleteConfirm(
+          otherPartyLabel: model.title.isEmpty ? "everyone" : model.title,
+          canDeleteForEveryone: ids.allSatisfy { id in
+            model.messages.first(where: { $0.id == id })?.mine ?? false
+          },
+          onDelete: { forEveryone in
+            confirmingDelete = nil
+            runDust(ids, forEveryone: forEveryone)
+          },
+          onCancel: { confirmingDelete = nil })
+        // Replaces the menu under the message rather than sliding up from the bottom, which is
+        // where the real one appears.
+        .frame(width: 240)
+        .position(
+          x: min(max(anchor.map { $0.midX } ?? geometry.size.width / 2, 128), geometry.size.width - 128),
+          y: min((anchor?.maxY ?? geometry.size.height / 2) + 70, geometry.size.height - 90))
+      }
     }
   }
 

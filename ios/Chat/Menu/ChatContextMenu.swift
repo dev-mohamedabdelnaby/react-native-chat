@@ -91,10 +91,11 @@ struct ChatContextMenu: View {
       let bubbleY = frame.midY + shift
 
       ZStack(alignment: .topLeading) {
-        Rectangle()
-          .fill(.ultraThinMaterial)
+        // Telegram dims to near-black and leaves the pressed bubble lit; a material blur goes
+        // light and washes the page out instead.
+        Color.black
+          .opacity(shown ? 0.62 : 0)
           .ignoresSafeArea()
-          .opacity(shown ? 1 : 0)
           .onTapGesture(perform: dismiss)
 
         reactionPill
@@ -106,7 +107,6 @@ struct ChatContextMenu: View {
         menu
           .position(x: menuX(in: geometry.size.width), y: bubbleY + frame.height / 2 + gap + menuHeight / 2)
       }
-      .scaleEffect(shown ? 1 : 0.96, anchor: .center)
       .opacity(shown ? 1 : 0)
     }
     .onAppear { withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { shown = true } }
@@ -129,15 +129,20 @@ struct ChatContextMenu: View {
       // frame the list gave it. Pin it to exactly that frame.
       .frame(width: frame.width, alignment: message.mine ? .trailing : .leading)
       .allowsHitTesting(false)
-      .scaleEffect(shown ? 1.03 : 1)
-      .shadow(color: .black.opacity(0.22), radius: 18, y: 8)
+      .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
   }
 
   private var reactionPill: some View {
     HStack(spacing: 10) {
-      ForEach(reactions, id: \.self) { emoji in
+      ForEach(Array(reactions.enumerated()), id: \.element) { index, emoji in
         Text(emoji)
           .font(.title2)
+          // Staggered: the reactions cascade in rather than appearing as one block.
+          .scaleEffect(shown ? 1 : 0.1)
+          .opacity(shown ? 1 : 0)
+          .animation(
+            .spring(response: 0.34, dampingFraction: 0.62).delay(Double(index) * 0.035),
+            value: shown)
           .onTapGesture {
             onReact(emoji)
             dismiss()
@@ -157,10 +162,10 @@ struct ChatContextMenu: View {
           onPick(item)
           dismiss()
         } label: {
-          HStack {
+          HStack(spacing: 12) {
+            Image(systemName: item.symbol).frame(width: 22)
             Text(item.title)
-            Spacer(minLength: 16)
-            Image(systemName: item.symbol)
+            Spacer(minLength: 0)
           }
           .font(.callout)
           .foregroundStyle(item.destructive ? Color.red : Color.primary)
@@ -169,14 +174,17 @@ struct ChatContextMenu: View {
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        if index < items.count - 1 {
+        // The real menu separates only the last item, not every row.
+        if items[safe: index + 1] == .select {
           Divider().padding(.leading, 14)
         }
       }
     }
-    .frame(width: 230)
+    .frame(width: 218)
     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
+    .shadow(color: .black.opacity(0.3), radius: 16, y: 8)
+    // Scales open from the edge nearest the bubble, as the real menu does.
+    .scaleEffect(shown ? 1 : 0.4, anchor: message.mine ? .topTrailing : .topLeading)
   }
 
   private func dismiss() {
@@ -201,7 +209,7 @@ struct DeleteConfirm: View {
       button("Delete for me") { onDelete(false) }
     }
     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    .padding(.horizontal, 20)
+    .shadow(color: .black.opacity(0.3), radius: 16, y: 8)
   }
 
   private func button(_ title: String, action: @escaping () -> Void) -> some View {
@@ -215,5 +223,13 @@ struct DeleteConfirm: View {
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+  }
+}
+
+
+extension Array where Element == MenuItem {
+  /// Nil past the end, so a "what comes next" check does not need an index guard at the call site.
+  subscript(safe index: Int) -> MenuItem? {
+    indices.contains(index) ? self[index] : nil
   }
 }
