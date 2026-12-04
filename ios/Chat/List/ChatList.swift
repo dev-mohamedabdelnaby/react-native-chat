@@ -101,9 +101,7 @@ struct DustableBubble: View {
   }
 
   var body: some View {
-    bubble
-      .opacity(particles.isEmpty ? (fading ? 0 : 1) : 0)
-      .scaleEffect(fading ? 0.9 : 1)
+    content
       .background(
         GeometryReader { geometry in
           Color.clear
@@ -114,12 +112,6 @@ struct DustableBubble: View {
             .onChange(of: geometry.frame(in: .named(chatSpace))) { frame = $0 }
         }
       )
-      .overlay(alignment: .topLeading) {
-        if let dustStart, !particles.isEmpty {
-          DustView(particles: particles, cell: Dust.cell(for: size), start: dustStart)
-            .frame(width: size.width, height: size.height)
-        }
-      }
       .onLongPressGesture(minimumDuration: 0.35) {
         onAction(.longPress(id: message.id, frame: frame))
       }
@@ -129,9 +121,42 @@ struct DustableBubble: View {
       }
   }
 
+  /// The shader dissolve where it exists, the particle cloud where it does not.
+  @ViewBuilder
+  private var content: some View {
+    if #available(iOS 17.0, *), let shader = Dust.shader, let dustStart {
+      TimelineView(.animation) { timeline in
+        let progress = min(timeline.date.timeIntervalSince(dustStart) / Dust.duration, 1)
+        bubble.layerEffect(
+          shader(.float(progress), .float2(size), .float(UIScreen.main.scale)),
+          // The shader reads neighbouring pixels as it drifts them; without room it clips.
+          maxSampleOffset: CGSize(width: 24, height: 36))
+      }
+    } else {
+      particleContent
+    }
+  }
+
+  private var particleContent: some View {
+    bubble
+      .opacity(particles.isEmpty ? (fading ? 0 : 1) : 0)
+      .scaleEffect(fading ? 0.9 : 1)
+      .overlay(alignment: .topLeading) {
+        if let dustStart, !particles.isEmpty {
+          DustView(particles: particles, cell: Dust.cell(for: size), start: dustStart)
+            .frame(width: size.width, height: size.height)
+        }
+      }
+  }
+
   @MainActor
   private func burst() {
     guard size.width > 1, size.height > 1 else { return fade() }
+    // The shader needs no snapshot: it dissolves the live layer.
+    if #available(iOS 17.0, *), Dust.shader != nil {
+      dustStart = Date()
+      return
+    }
     // Pinned to the size the list gave it: rendered unconstrained, a bubble's spacers expand and
     // the snapshot does not match what is on screen.
     let renderer = ImageRenderer(content: bubble.frame(width: size.width, height: size.height))

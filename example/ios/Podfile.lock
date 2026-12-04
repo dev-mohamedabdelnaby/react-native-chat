@@ -2120,7 +2120,7 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: 782ee9546c9cd3b53b73f1e9e3dd728540085fc7
   ReactCodegen: ee45b6b824f99444581b83ba9ee4032d63c0ba44
   ReactCommon: 145a14b942b19fc2fe38927f261955ada56978aa
-  ReactNativeChat: cfda48f11817531fe7c8ddb1b3fc3882155e95f8
+  ReactNativeChat: 0d6b85ec5c8f7ca84c633b2f3780627c058d5f37
   ReactNativeDependencies: d3b7423ba1e52525e42085c8470109abde583d2e
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e

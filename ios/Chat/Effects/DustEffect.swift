@@ -13,9 +13,40 @@ import SwiftUI
 /// frames during a multi-delete.
 enum Dust {
   static let duration: TimeInterval = 0.85
-  /// How much of the run one particle can be held back, so the cloud thins out instead of
-  /// moving as a single sheet.
+  /// How much of the run one particle can be held back, so the cloud thins out instead of moving
+  /// as a single sheet. Particle fallback only; the shader has its own delay term.
   static let maxDelay = 0.42
+
+  /// The Metal dissolve, when this OS and this build have it.
+  ///
+  /// iOS 17+ only (`layerEffect`). If the library is linked statically, `Bundle(for:)` returns the
+  /// app bundle rather than the one holding `default.metallib`, so the bundle is found by looking
+  /// for the metallib itself. Getting this wrong is silent -- the particle fallback just runs
+  /// instead -- so it is resolved once and asserted in tests.
+  @available(iOS 17.0, *)
+  static var shader: ShaderFunction? {
+    shaderBundle.map { ShaderLibrary.bundle($0).dust }
+  }
+
+  /// The bundle that actually contains the compiled shader, or nil if it was not shipped.
+  ///
+  /// Statically linked, `Bundle(for:)` is the app bundle and the shader lives in the pod's
+  /// resource bundle inside it; linked dynamically, it is the framework itself.
+  static let shaderBundle: Bundle? = {
+    let own = Bundle(for: ChatScreenHost.self)
+    let nested = own.url(forResource: "ReactNativeChat", withExtension: "bundle")
+      .flatMap(Bundle.init(url:))
+    let found = [own, nested].compactMap { $0 }
+      .first { $0.url(forResource: "default", withExtension: "metallib") != nil }
+    #if DEBUG
+    if found == nil {
+      // Silent otherwise: the delete would just look coarser, with nothing to point at.
+      print("[native-chat] dust shader not found; falling back to particles")
+    }
+    #endif
+    return found
+  }()
+
   /// The finest grain worth drawing, and the most particles one bubble may cost.
   private static let finest: CGFloat = 2.5
   private static let budget: CGFloat = 4600
