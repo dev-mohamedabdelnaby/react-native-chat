@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.graphicsLayer
  * but runs everywhere.
  */
 internal object Dust {
-  const val DURATION_MS = 850L
+  // 1.1s: measured against the reference recording, where the grain stays visible for about a
+  // second. At 0.85 ours was gone in 0.47s and read as a flicker rather than a dissolve.
+  const val DURATION_MS = 1100L
 
   val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
@@ -56,8 +58,9 @@ internal object Dust {
       float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 14.0, -18.0 * t - 8.0 * t * t);
       half4 colour = content.eval(position - drift);
 
-      // Brighten toward white as it leaves; the real dust reads as sparkle, not tinted confetti.
-      half lift = half(min(t * 2.2, 1.0)) * 0.85;
+      // A little brighter as it leaves, not white. Telegram's dust reads as sparkle because it
+      // sits on a dark wallpaper; taken to white it disappears against a light page.
+      half lift = half(min(t * 2.2, 1.0)) * 0.35;
       colour.rgb = mix(colour.rgb, half3(colour.a), lift);
       return colour;
     }

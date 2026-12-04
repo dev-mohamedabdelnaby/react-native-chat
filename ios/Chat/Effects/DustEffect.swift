@@ -12,7 +12,9 @@ import SwiftUI
 /// so a full-width photo bubble stays near 2k particles; raise it if a long thread ever drops
 /// frames during a multi-delete.
 enum Dust {
-  static let duration: TimeInterval = 0.85
+  // 1.1s: measured against the reference recording, where the grain stays visible for about a
+  // second. At 0.85 ours was gone in 0.47s and read as a flicker rather than a dissolve.
+  static let duration: TimeInterval = 1.1
   /// How much of the run one particle can be held back, so the cloud thins out instead of moving
   /// as a single sheet. Particle fallback only; the shader has its own delay term.
   static let maxDelay = 0.42

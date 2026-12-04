@@ -134,6 +134,7 @@ export default function App() {
       <StatusBar barStyle="default" />
       <ChatScreen
         style={styles.chat}
+        appearance="dark"
         title="Ahmed Mahmoud"
         subtitle="online"
         messages={messages}

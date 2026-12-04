@@ -40,8 +40,10 @@ static float dustHash(float2 p) {
   float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 14.0, -18.0 * t - 8.0 * t * t);
   half4 colour = layer.sample(position - drift);
 
-  // Brighten toward white as it leaves; the real dust reads as sparkle, not as tinted confetti.
-  half lift = half(min(t * 2.2, 1.0)) * 0.85h;
+  // A little brighter as it leaves, not white. Telegram's dust reads as sparkle because it sits
+  // on a dark wallpaper; taken to white it disappears against a light page and the bubble just
+  // looks like it is fading. Keeping most of the pixel's own colour works on either background.
+  half lift = half(min(t * 2.2, 1.0)) * 0.35h;
   colour.rgb = mix(colour.rgb, half3(colour.a), lift);
   return colour;
 }
