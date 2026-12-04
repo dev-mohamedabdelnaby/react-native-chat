@@ -53,13 +53,11 @@ internal object Dust {
 
       // Past its own threshold the pixel is gone. Randomising per pixel is what makes it grain
       // rather than a wipe.
-      if (t * t >= order) { return half4(0.0); }
+      if (t >= order) { return half4(0.0); }
 
-      // Each particle gets its own direction and speed, biased upward, so the cloud fans out
-      // instead of sliding as a block.
-      float angle = dustHash(cell + 3.0) * 6.28318;
-      float speed = 12.0 + 54.0 * dustHash(cell + 11.0);
-      float2 direction = float2(cos(angle), sin(angle) * 0.55 - 0.85);
+      // Almost straight up, with a little lateral wander and its own speed per particle.
+      float speed = 14.0 + 52.0 * dustHash(cell + 11.0);
+      float2 direction = float2((dustHash(cell + 3.0) - 0.5) * 0.8, -1.0);
       float2 drift = direction * speed * t;
       float2 source = position - drift;
       // Sampling outside the content returns edge-clamped colour rather than nothing, which
@@ -70,7 +68,7 @@ internal object Dust {
       half4 colour = content.eval(source);
 
       // Bright, close to white: this is what makes it read as dust rather than a fade.
-      half lift = half(min(t * 2.6, 1.0)) * 0.8;
+      half lift = half(min(t * 2.6, 1.0)) * 0.65;
       colour.rgb = mix(colour.rgb, half3(colour.a), lift);
       // Thin the cloud as it spreads, so it reads as dust dispersing not a block vanishing.
       colour *= half(1.0 - t * 0.45);

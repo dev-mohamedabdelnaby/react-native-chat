@@ -14,7 +14,10 @@ struct ChatScreenRoot: View {
   @State private var confirmingDelete: [String]?
   /// Where the menu was, so the confirmation takes its place.
   @State private var confirmAnchor: CGRect?
+  /// The delete waiting on its bubbles to hand over their pictures.
+  @State private var pendingDelete: (ids: [String], forEveryone: Bool)?
   @State private var dusting: Set<String> = []
+  @State private var clouds: [DustCloud] = []
   @State private var selected: Set<String> = []
   @State private var selecting = false
 
@@ -50,8 +53,13 @@ struct ChatScreenRoot: View {
           dusting: dusting,
           selected: selected,
           selecting: selecting,
-          slowMotion: model.slowMotion,
-          onAction: handle)
+          onAction: handle,
+          onSnapshot: collect)
+      }
+
+      // Above the thread, so the rows can go and the gap can close while the dust is still up.
+      if !clouds.isEmpty {
+        DustCloudsView(clouds: clouds, duration: Dust.duration * model.slowMotion)
       }
 
       if let menu {
@@ -127,14 +135,35 @@ struct ChatScreenRoot: View {
     }
   }
 
-  /// Starts the dust on every selected bubble, then tells JS once the particles are gone. The
-  /// rows stay until JS drops them, so the thread does not jump while the cloud is still visible.
+  /// Marks the bubbles for dusting. Each one hands its picture to `collect`, which takes over;
+  /// the rows themselves go as soon as their picture is safe.
   private func runDust(_ ids: [String], forEveryone: Bool) {
     endSelection()
+    pendingDelete = (ids, forEveryone)
     dusting.formUnion(ids)
-    DispatchQueue.main.asyncAfter(deadline: .now() + Dust.duration * model.slowMotion) {
-      dusting.subtract(ids)
-      host?.delete(ids, forEveryone: forEveryone)
+  }
+
+  /// A bubble has handed over its picture. Once every one has, the rows are dropped -- the thread
+  /// closes the gap straight away and the clouds keep burning above it.
+  private func collect(_ id: String, _ image: CGImage, _ frame: CGRect) {
+    let particles: [DustParticle]
+    if #available(iOS 17.0, *), Dust.shader != nil {
+      particles = []
+    } else {
+      particles = DustParticle.cloud(from: image, size: frame.size)
+    }
+    clouds.append(DustCloud(id: id, image: image, frame: frame, start: Date(), particles: particles))
+
+    guard let (ids, forEveryone) = pendingDelete,
+          ids.allSatisfy({ pending in clouds.contains { $0.id == pending } })
+    else { return }
+    pendingDelete = nil
+    dusting.subtract(ids)
+    withAnimation(.easeOut(duration: 0.28)) { host?.delete(ids, forEveryone: forEveryone) }
+
+    let life = Dust.duration * model.slowMotion
+    DispatchQueue.main.asyncAfter(deadline: .now() + life) {
+      clouds.removeAll { ids.contains($0.id) }
     }
   }
 
