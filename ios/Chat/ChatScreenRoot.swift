@@ -18,6 +18,8 @@ struct ChatScreenRoot: View {
   @State private var pendingDelete: (ids: [String], forEveryone: Bool)?
   @State private var dusting: Set<String> = []
   @State private var clouds: [DustCloud] = []
+  /// Where the thread sits, so the dust cannot drift up over the header.
+  @State private var listFrame: CGRect = .zero
   @State private var selected: Set<String> = []
   @State private var selecting = false
 
@@ -55,11 +57,24 @@ struct ChatScreenRoot: View {
           selecting: selecting,
           onAction: handle,
           onSnapshot: collect)
+        .background(
+          GeometryReader { geometry in
+            Color.clear
+              .onAppear { listFrame = geometry.frame(in: .named(chatSpace)) }
+              .onChange(of: geometry.frame(in: .named(chatSpace))) { listFrame = $0 }
+          }
+        )
       }
 
-      // Above the thread, so the rows can go and the gap can close while the dust is still up.
+      // Above the thread, so the rows can go and the gap can close while the dust is still up,
+      // but masked to the thread: particles rising off the top message must not cross the header.
       if !clouds.isEmpty {
         DustCloudsView(clouds: clouds, duration: Dust.duration * model.slowMotion)
+          .mask {
+            Rectangle()
+              .frame(width: listFrame.width, height: listFrame.height)
+              .position(x: listFrame.midX, y: listFrame.midY)
+          }
       }
 
       if let menu {
