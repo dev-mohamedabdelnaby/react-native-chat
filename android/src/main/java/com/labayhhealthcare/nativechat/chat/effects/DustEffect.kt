@@ -16,9 +16,7 @@ import androidx.compose.ui.graphics.graphicsLayer
  * but runs everywhere.
  */
 internal object Dust {
-  // 1.1s: measured against the reference recording, where the grain stays visible for about a
-  // second. At 0.85 ours was gone in 0.47s and read as a flicker rather than a dissolve.
-  const val DURATION_MS = 1100L
+  const val DURATION_MS = 600L
 
   val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
@@ -57,7 +55,12 @@ internal object Dust {
       // rather than a wipe.
       if (t >= order) { return half4(0.0); }
 
-      float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 9.0, -11.0 * t - 5.0 * t * t);
+      // Each particle gets its own direction and speed, biased upward, so the cloud fans out
+      // instead of sliding as a block.
+      float angle = dustHash(cell + 3.0) * 6.28318;
+      float speed = 12.0 + 54.0 * dustHash(cell + 11.0);
+      float2 direction = float2(cos(angle), sin(angle) * 0.55 - 0.85);
+      float2 drift = direction * speed * t;
       float2 source = position - drift;
       // Sampling outside the content returns edge-clamped colour rather than nothing, which
       // smears the bubble past its own bounds. Outside it there is simply no particle.
@@ -70,6 +73,8 @@ internal object Dust {
       // sits on a dark wallpaper; taken to white it disappears against a light page.
       half lift = half(min(t * 2.2, 1.0)) * 0.35;
       colour.rgb = mix(colour.rgb, half3(colour.a), lift);
+      // Thin the cloud as it spreads, so it reads as dust dispersing not a block vanishing.
+      colour *= half(1.0 - t * 0.75);
       return colour;
     }
   """.trimIndent()

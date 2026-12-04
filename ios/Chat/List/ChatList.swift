@@ -131,7 +131,7 @@ struct DustableBubble: View {
           shader(.float(progress), .float2(size), .float(UIScreen.main.scale)),
           // The shader reads neighbouring pixels as it drifts them; without room the dust is
           // clipped to the bubble and cannot spread past it.
-          maxSampleOffset: CGSize(width: 16, height: 24))
+          maxSampleOffset: CGSize(width: 70, height: 90))
       }
     } else {
       particleContent

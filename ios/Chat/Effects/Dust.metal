@@ -40,10 +40,13 @@ static float dustHash(float2 p) {
     return half4(0.0);
   }
 
-  // Barely any travel. Pushing the particles further made the bubble smear into a vertical
-  // gradient instead of breaking into specks: in the reference the dust comes apart roughly
-  // where the message was, it does not fly away.
-  float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 9.0, -11.0 * t - 5.0 * t * t);
+  // Each particle gets its own direction and its own speed, biased upward, so the cloud fans
+  // out instead of sliding as a block. The earlier smear was the edge-clamped sampling below,
+  // not the travel, so this can scatter properly now.
+  float angle = dustHash(cell + 3.0) * 6.28318;
+  float speed = 12.0 + 54.0 * dustHash(cell + 11.0);
+  float2 direction = float2(cos(angle) * 1.0, sin(angle) * 0.55 - 0.85);
+  float2 drift = direction * speed * t;
   float2 source = position - drift;
   // maxSampleOffset widens the area the shader is asked to fill, and sampling outside the layer
   // returns edge-clamped colour rather than nothing -- which smeared the bubble downwards past
@@ -58,5 +61,8 @@ static float dustHash(float2 p) {
   // looks like it is fading. Keeping most of the pixel's own colour works on either background.
   half lift = half(min(t * 2.2, 1.0)) * 0.35h;
   colour.rgb = mix(colour.rgb, half3(colour.a), lift);
+  // Thin the cloud as it spreads: without this the specks stay at full strength until they
+  // vanish, which reads as a block disappearing rather than dust dispersing.
+  colour *= half(1.0 - t * 0.75);
   return colour;
 }
