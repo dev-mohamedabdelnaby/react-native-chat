@@ -135,6 +135,8 @@ export default function App() {
       <ChatScreen
         style={styles.chat}
         appearance="dark"
+        // Dial this up to watch the delete animation frame by frame; 1 is normal speed.
+        slowMotion={1}
         title="Ahmed Mahmoud"
         subtitle="online"
         messages={messages}

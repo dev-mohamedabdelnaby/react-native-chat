@@ -53,7 +53,7 @@ internal object Dust {
 
       // Past its own threshold the pixel is gone. Randomising per pixel is what makes it grain
       // rather than a wipe.
-      if (t >= order) { return half4(0.0); }
+      if (t * t >= order) { return half4(0.0); }
 
       // Each particle gets its own direction and speed, biased upward, so the cloud fans out
       // instead of sliding as a block.
@@ -69,12 +69,11 @@ internal object Dust {
       }
       half4 colour = content.eval(source);
 
-      // A little brighter as it leaves, not white. Telegram's dust reads as sparkle because it
-      // sits on a dark wallpaper; taken to white it disappears against a light page.
-      half lift = half(min(t * 2.2, 1.0)) * 0.35;
+      // Bright, close to white: this is what makes it read as dust rather than a fade.
+      half lift = half(min(t * 2.6, 1.0)) * 0.8;
       colour.rgb = mix(colour.rgb, half3(colour.a), lift);
       // Thin the cloud as it spreads, so it reads as dust dispersing not a block vanishing.
-      colour *= half(1.0 - t * 0.75);
+      colour *= half(1.0 - t * 0.45);
       return colour;
     }
   """.trimIndent()

@@ -50,6 +50,12 @@ import UIKit
     set { model.avatarUri = newValue }
   }
 
+  /// Multiplies the delete animation's duration, for watching it frame by frame.
+  @objc public var slowMotion: Double {
+    get { model.slowMotion }
+    set { model.slowMotion = min(max(newValue, 1), 20) }
+  }
+
   /// `'system' | 'ltr' | 'rtl'`.
   @objc public var layoutDirection: String = "system" {
     didSet {
@@ -210,6 +216,7 @@ final class ChatScreenModel: ObservableObject {
   @Published var colorScheme: ColorScheme?
   /// nil follows the system (and React Native's own direction above this view).
   @Published var direction: LayoutDirection?
+  @Published var slowMotion: Double = 1
 }
 
 /// The window styles mounted screens ask for. The latest request wins; when no screen asks any

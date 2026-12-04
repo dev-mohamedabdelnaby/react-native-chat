@@ -15,6 +15,8 @@ export interface NativeProps extends ViewProps {
   avatar?: CodegenTypes.WithDefault<string, ''>;
   appearance?: CodegenTypes.WithDefault<string, 'system'>;
   layoutDirection?: CodegenTypes.WithDefault<string, 'system'>;
+  /** Multiplies the delete animation's duration, for watching it frame by frame. 1 is normal. */
+  slowMotion?: CodegenTypes.WithDefault<CodegenTypes.Float, 1>;
 
   onBack?: CodegenTypes.DirectEventHandler<null>;
   /** The top of the loaded window came into view: the app should prepend older messages. */

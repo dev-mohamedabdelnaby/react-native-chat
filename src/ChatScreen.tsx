@@ -14,6 +14,9 @@ export type ChatScreenProps = {
   avatar?: string;
   appearance?: 'system' | 'light' | 'dark';
   layoutDirection?: 'system' | 'ltr' | 'rtl';
+  /** Multiplies the delete animation's duration so it can be watched frame by frame. 1 is
+   *  normal; the native side clamps it to 1...20. A development aid, not something to ship on. */
+  slowMotion?: number;
 
   onBack?: () => void;
   /** Older messages should be prepended to `messages`. */

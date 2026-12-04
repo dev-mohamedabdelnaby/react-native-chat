@@ -131,11 +131,12 @@ struct DustView: View {
   let particles: [DustParticle]
   let cell: CGFloat
   let start: Date
+  let duration: TimeInterval
 
   var body: some View {
     TimelineView(.animation) { timeline in
       let elapsed = timeline.date.timeIntervalSince(start)
-      let progress = min(max(elapsed / Dust.duration, 0), 1)
+      let progress = min(max(elapsed / duration, 0), 1)
       Canvas(opaque: false, rendersAsynchronously: false) { context, _ in
         for particle in particles {
           let span = max(0.0001, 1 - particle.delay)

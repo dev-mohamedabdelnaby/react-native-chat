@@ -36,7 +36,7 @@ static float dustHash(float2 p) {
 
   // Past its own threshold the pixel is gone. Randomising per pixel is what makes it grain
   // rather than a wipe.
-  if (t >= order) {
+  if (t * t >= order) {
     return half4(0.0);
   }
 
@@ -56,13 +56,13 @@ static float dustHash(float2 p) {
   }
   half4 colour = layer.sample(source);
 
-  // A little brighter as it leaves, not white. Telegram's dust reads as sparkle because it sits
-  // on a dark wallpaper; taken to white it disappears against a light page and the bubble just
-  // looks like it is fading. Keeping most of the pixel's own colour works on either background.
-  half lift = half(min(t * 2.2, 1.0)) * 0.35h;
+  // Bright, close to white. This is what makes it read as dust rather than a bubble fading:
+  // the reference is almost pure white noise. It costs some contrast on a light page, which is
+  // the trade the real effect makes too.
+  half lift = half(min(t * 2.6, 1.0)) * 0.8h;
   colour.rgb = mix(colour.rgb, half3(colour.a), lift);
   // Thin the cloud as it spreads: without this the specks stay at full strength until they
   // vanish, which reads as a block disappearing rather than dust dispersing.
-  colour *= half(1.0 - t * 0.75);
+  colour *= half(1.0 - t * 0.45);
   return colour;
 }

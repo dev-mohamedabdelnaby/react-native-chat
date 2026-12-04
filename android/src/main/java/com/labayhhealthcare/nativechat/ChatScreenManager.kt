@@ -48,6 +48,10 @@ internal class ChatScreenManager :
     view?.jsLayoutDirection = value ?: "system"
   }
 
+  override fun setSlowMotion(view: ChatScreenView?, value: Float) {
+    view?.slowMotion = value.coerceIn(1f, 20f)
+  }
+
   override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> = mapOf(
     ChatScreenView.EVENT_BACK to mapOf("registrationName" to "onBack"),
     ChatScreenView.EVENT_LOAD_MORE to mapOf("registrationName" to "onLoadMore"),

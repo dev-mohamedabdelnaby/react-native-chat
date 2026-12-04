@@ -56,6 +56,9 @@ internal class ChatScreenView(context: Context) : ComposeHost(context) {
   /** `'system' | 'ltr' | 'rtl'`. */
   var jsLayoutDirection by mutableStateOf("system")
 
+  /** Multiplies the delete animation's duration, for watching it frame by frame. */
+  var slowMotion by mutableStateOf(1f)
+
   init {
     setContent {
       val dark = when (appearance) {

@@ -107,6 +107,7 @@ static NSString *RNChatScreenString(const std::string &value)
   _host.avatarUri = RNChatScreenString(p.avatar);
   _host.appearance = RNChatScreenString(p.appearance);
   _host.layoutDirection = RNChatScreenString(p.layoutDirection);
+  _host.slowMotion = p.slowMotion;
 
   [super updateProps:props oldProps:oldProps];
 }

@@ -14,6 +14,8 @@ struct ChatList: View {
   let dusting: Set<String>
   let selected: Set<String>
   let selecting: Bool
+  /// Multiplies the dissolve's duration, for watching it frame by frame.
+  let slowMotion: Double
   let onAction: (ChatAction) -> Void
 
   private let bottomAnchor = "chat.bottom"
@@ -70,6 +72,7 @@ struct ChatList: View {
           message: message,
           endsGroup: !(next?.continues(message) ?? false),
           dusting: dusting.contains(message.id),
+          slowMotion: slowMotion,
           onAction: onAction)
         if !message.mine { Spacer(minLength: width * (1 - ChatTheme.bubbleMaxWidthFraction)) }
       }
@@ -88,6 +91,7 @@ struct DustableBubble: View {
   let message: ChatMessage
   let endsGroup: Bool
   let dusting: Bool
+  let slowMotion: Double
   let onAction: (ChatAction) -> Void
 
   @State private var particles: [DustParticle] = []
@@ -126,7 +130,7 @@ struct DustableBubble: View {
   private var content: some View {
     if #available(iOS 17.0, *), let shader = Dust.shader, let dustStart {
       TimelineView(.animation) { timeline in
-        let progress = min(timeline.date.timeIntervalSince(dustStart) / Dust.duration, 1)
+        let progress = min(timeline.date.timeIntervalSince(dustStart) / (Dust.duration * slowMotion), 1)
         bubble.layerEffect(
           shader(.float(progress), .float2(size), .float(UIScreen.main.scale)),
           // The shader reads neighbouring pixels as it drifts them; without room the dust is
@@ -144,7 +148,8 @@ struct DustableBubble: View {
       .scaleEffect(fading ? 0.9 : 1)
       .overlay(alignment: .topLeading) {
         if let dustStart, !particles.isEmpty {
-          DustView(particles: particles, cell: Dust.cell(for: size), start: dustStart)
+          DustView(particles: particles, cell: Dust.cell(for: size), start: dustStart,
+                   duration: Dust.duration * slowMotion)
             .frame(width: size.width, height: size.height)
         }
       }
@@ -170,7 +175,7 @@ struct DustableBubble: View {
 
   /// If the snapshot fails there is still a message to remove, and it must not just blink out.
   private func fade() {
-    withAnimation(.easeOut(duration: Dust.duration * 0.6)) { fading = true }
+    withAnimation(.easeOut(duration: Dust.duration * slowMotion * 0.6)) { fading = true }
   }
 }
 

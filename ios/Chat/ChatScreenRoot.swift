@@ -50,6 +50,7 @@ struct ChatScreenRoot: View {
           dusting: dusting,
           selected: selected,
           selecting: selecting,
+          slowMotion: model.slowMotion,
           onAction: handle)
       }
 
@@ -131,7 +132,7 @@ struct ChatScreenRoot: View {
   private func runDust(_ ids: [String], forEveryone: Bool) {
     endSelection()
     dusting.formUnion(ids)
-    DispatchQueue.main.asyncAfter(deadline: .now() + Dust.duration) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + Dust.duration * model.slowMotion) {
       dusting.subtract(ids)
       host?.delete(ids, forEveryone: forEveryone)
     }
