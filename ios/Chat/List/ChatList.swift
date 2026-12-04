@@ -129,8 +129,9 @@ struct DustableBubble: View {
         let progress = min(timeline.date.timeIntervalSince(dustStart) / Dust.duration, 1)
         bubble.layerEffect(
           shader(.float(progress), .float2(size), .float(UIScreen.main.scale)),
-          // The shader reads neighbouring pixels as it drifts them; without room it clips.
-          maxSampleOffset: CGSize(width: 24, height: 36))
+          // The shader reads neighbouring pixels as it drifts them; without room the dust is
+          // clipped to the bubble and cannot spread past it.
+          maxSampleOffset: CGSize(width: 16, height: 24))
       }
     } else {
       particleContent

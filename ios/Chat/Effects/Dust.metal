@@ -28,7 +28,10 @@ static float dustHash(float2 p) {
   // The dissolve starts at the top edge and sweeps down, which is the direction the real one
   // runs: the top of the bubble is already grain while the bottom is still intact.
   float height = max(size.y, 1.0);
-  float delay = clamp(position.y / height, 0.0, 1.0) * 0.38 * (0.45 + 0.55 * dustHash(cell + 19.0));
+  // 0.70, not 0.38: with a weak gradient every pixel leaves at roughly the same time and the
+  // bubble keeps its rectangular silhouette while fizzing inside it. A strong sweep makes the
+  // shape erode, which is what the real one does.
+  float delay = clamp(position.y / height, 0.0, 1.0) * 0.70 * (0.45 + 0.55 * dustHash(cell + 19.0));
   float t = clamp((progress - delay) / max(1.0 - delay, 1e-4), 0.0, 1.0);
 
   // Past its own threshold the pixel is gone. Randomising per pixel is what makes it grain
@@ -37,8 +40,18 @@ static float dustHash(float2 p) {
     return half4(0.0);
   }
 
-  float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 14.0, -18.0 * t - 8.0 * t * t);
-  half4 colour = layer.sample(position - drift);
+  // Barely any travel. Pushing the particles further made the bubble smear into a vertical
+  // gradient instead of breaking into specks: in the reference the dust comes apart roughly
+  // where the message was, it does not fly away.
+  float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 9.0, -11.0 * t - 5.0 * t * t);
+  float2 source = position - drift;
+  // maxSampleOffset widens the area the shader is asked to fill, and sampling outside the layer
+  // returns edge-clamped colour rather than nothing -- which smeared the bubble downwards past
+  // its own bounds. Outside the layer there is simply no particle.
+  if (source.x < 0.0 || source.y < 0.0 || source.x > size.x || source.y > size.y) {
+    return half4(0.0);
+  }
+  half4 colour = layer.sample(source);
 
   // A little brighter as it leaves, not white. Telegram's dust reads as sparkle because it sits
   // on a dark wallpaper; taken to white it disappears against a light page and the bubble just

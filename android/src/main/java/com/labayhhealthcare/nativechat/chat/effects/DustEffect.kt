@@ -47,7 +47,9 @@ internal object Dust {
       // The dissolve starts at the top edge and sweeps down, which is the direction the real one
       // runs: the top of the bubble is already grain while the bottom is still intact.
       float height = max(size.y, 1.0);
-      float delay = clamp(position.y / height, 0.0, 1.0) * 0.38 *
+      // 0.70, not 0.38: a weak gradient leaves the bubble's silhouette intact while it fizzes
+      // inside. A strong sweep erodes the shape, which is what the real one does.
+      float delay = clamp(position.y / height, 0.0, 1.0) * 0.70 *
                     (0.45 + 0.55 * dustHash(cell + 19.0));
       float t = clamp((progress - delay) / max(1.0 - delay, 1e-4), 0.0, 1.0);
 
@@ -55,8 +57,14 @@ internal object Dust {
       // rather than a wipe.
       if (t >= order) { return half4(0.0); }
 
-      float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 14.0, -18.0 * t - 8.0 * t * t);
-      half4 colour = content.eval(position - drift);
+      float2 drift = float2((dustHash(cell + 7.0) - 0.5) * 9.0, -11.0 * t - 5.0 * t * t);
+      float2 source = position - drift;
+      // Sampling outside the content returns edge-clamped colour rather than nothing, which
+      // smears the bubble past its own bounds. Outside it there is simply no particle.
+      if (source.x < 0.0 || source.y < 0.0 || source.x > size.x || source.y > size.y) {
+        return half4(0.0);
+      }
+      half4 colour = content.eval(source);
 
       // A little brighter as it leaves, not white. Telegram's dust reads as sparkle because it
       // sits on a dark wallpaper; taken to white it disappears against a light page.
