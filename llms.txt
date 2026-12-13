@@ -1,0 +1,27 @@
+# @labayh-healthcare/native-chat
+
+> A Telegram-style native chat screen for React Native (New Architecture, React Native CLI). One component, `ChatScreen`, draws the whole thread natively: SwiftUI on iOS 16+, Jetpack Compose on Android 7+ (compileSdk 37). Header, bubbles for ten message kinds, long-press menu, reactions, reply quotes and a dissolve animation on delete. Not building blocks: it takes no children, nothing inside it is a React view, and there is no styling API. Expo and the old architecture are not supported.
+
+Key rules: give it `style={{ flex: 1 }}` or it is 0 × 0 and blank; keep every `id` stable and unique or the insert and delete animations die; keep the `messages` array referentially stable; handle `onDelete` and drop the ids yourself, or deleted rows never leave the thread; `headerShown: false` on the route, because the screen draws its own header; `onBack` → `navigation.goBack`.
+
+## Agent context
+
+- [CONTEXT.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/CONTEXT.md): how the library works inside, with file paths, the exact API, the data flow, the rules, the gotchas and how to build and verify
+- [USAGE.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/USAGE.md): every prop and event in plain language, with working examples
+- [Agent skill](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/skills/react-native-chat/SKILL.md): install and use steps
+
+## Docs
+
+- [README](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/README.md): overview, requirements, install, quick start, props, events, message kinds
+- [Getting started](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/getting-started.md): install, iOS and Android setup, the first screen
+- [Messages](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/messages.md): the `ChatMessage` schema, every kind and field, what each platform reads
+- [iOS](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/ios.md): pod setup, the SwiftUI host, the Metal dust shader and its resource bundle
+- [Android](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/android.md): Gradle setup, `kotlinVersion`, the Compose host, back-key routing, system bars
+- [React Navigation](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/react-navigation.md): the native-stack recipe, `headerShown: false`, safe areas, the Android back key
+- [Troubleshooting](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/troubleshooting.md): blank screens, animations that do not play, deleted rows that stay, menu actions that seem to do nothing, build errors
+
+## Optional
+
+- [Layout direction](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/layout-direction.md): right-to-left on both platforms, what `'system'` follows, what is yours to localise
+- [AGENTS.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/AGENTS.md): working on this repository — layout, commands, rules
+- [CONTRIBUTING.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/CONTRIBUTING.md): development workflow and sending a pull request

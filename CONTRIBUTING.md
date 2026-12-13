@@ -91,3 +91,12 @@ When you're sending a pull request:
 - Review the documentation to make sure it looks good.
 - Follow the pull request template when opening a pull request.
 - For pull requests that change the API or implementation, discuss with maintainers first by opening an issue.
+
+### Documentation
+
+The docs ship with the library, so they are part of the change, not a follow-up. When a prop,
+event, message field, default, behaviour or platform floor changes, update `README.md`,
+`USAGE.md`, `docs/`, `CONTEXT.md`, `llms.txt` and `skills/react-native-chat/SKILL.md` in the same
+pull request. [AGENTS.md](AGENTS.md) carries the rules — in particular: document only what both
+native parsers actually read, and keep images and doc cross-links as relative paths, since this
+repository is private.
