@@ -1,16 +1,16 @@
 ---
 name: react-native-chat
-description: Use when adding a native chat screen to a React Native app, or when working with @labayh-healthcare/native-chat (ChatScreen, ChatMessage, MenuAction, onDelete, card messages). Covers install, iOS 16 / Android compileSdk 37 setup, the message schema, the React Navigation recipe, right-to-left, and the rules that avoid blank screens, dead delete animations and rows that never disappear.
+description: Use when adding a native chat screen to a React Native app, or when working with @native-dev-kit/react-native-chat (ChatScreen, ChatMessage, MenuAction, onDelete, card messages). Covers install, iOS 16 / Android compileSdk 37 setup, the message schema, the React Navigation recipe, right-to-left, and the rules that avoid blank screens, dead delete animations and rows that never disappear.
 ---
 
 # React Native native chat screen
 
-`@labayh-healthcare/native-chat` ships **one whole native screen**, `ChatScreen` — SwiftUI on
+`@native-dev-kit/react-native-chat` ships **one whole native screen**, `ChatScreen` — SwiftUI on
 iOS, Jetpack Compose on Android. It is not a set of chat building blocks: there is no `Bubble` or
 `MessageList`, the screen takes no children, and nothing inside it is a React view.
 
 The full reference is `CONTEXT.md` in the package
-(`node_modules/@labayh-healthcare/native-chat/CONTEXT.md`). Read it before writing code. To
+(`node_modules/@native-dev-kit/react-native-chat/CONTEXT.md`). Read it before writing code. To
 explain a prop or event to the user, use `USAGE.md` next to it.
 
 ## Check first
@@ -18,13 +18,13 @@ explain a prop or event to the user, use `USAGE.md` next to it.
 - Bare React Native CLI app, React Native 0.88, New Architecture on. Expo and the old
   architecture are not supported: stop and tell the user.
 - iOS 16.0+. Android minSdk 24 with compileSdk 37.
-- The package is not on npm and the repository is private — the user needs git access to install
-  it.
+- The package is not on npm yet; it installs from git
+  (`github:dev-mohamedabdelnaby/react-native-chat`).
 
 ## Install
 
-1. `npm install git+ssh://git@github.com/dev-mohamedabdelnaby/react-native-chat.git`, or depend
-   on a local checkout in a monorepo.
+1. `npm install github:dev-mohamedabdelnaby/react-native-chat`, or depend on a local checkout in
+   a monorepo.
 2. iOS: `platform :ios, '16.0'` in `ios/Podfile`, then
    `cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install`.
 3. Android: in `android/build.gradle` `ext`, set `compileSdkVersion = 37`,

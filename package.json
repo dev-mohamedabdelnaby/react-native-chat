@@ -1,12 +1,12 @@
 {
-  "name": "@labayh-healthcare/native-chat",
+  "name": "@native-dev-kit/react-native-chat",
   "version": "0.1.0",
   "description": "Telegram-style native chat for React Native: SwiftUI screens on iOS, Jetpack Compose on Android",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
     ".": {
-      "labayh-healthcare-native-chat-source": "./src/index.tsx",
+      "native-dev-kit-react-native-chat-source": "./src/index.tsx",
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
@@ -37,7 +37,7 @@
     "!**/.*"
   ],
   "scripts": {
-    "example": "yarn workspace @labayh-healthcare/native-chat-example",
+    "example": "yarn workspace @native-dev-kit/react-native-chat-example",
     "test": "jest",
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
@@ -63,14 +63,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Labayh-Healthcare/native-chat.git"
+    "url": "git+https://github.com/dev-mohamedabdelnaby/react-native-chat.git"
   },
   "author": "AbdElNaby <kamohamedabdelnabyly@gmail.com> (https://github.com/MohamedAbdElNaby)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/Labayh-Healthcare/native-chat/issues"
+    "url": "https://github.com/dev-mohamedabdelnaby/react-native-chat/issues"
   },
-  "homepage": "https://github.com/Labayh-Healthcare/native-chat#readme",
+  "homepage": "https://github.com/dev-mohamedabdelnaby/react-native-chat#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
@@ -165,7 +165,7 @@
       "customExportConditions": [
         "require",
         "react-native",
-        "labayh-healthcare-native-chat-source"
+        "native-dev-kit-react-native-chat-source"
       ]
     },
     "modulePathIgnorePatterns": [

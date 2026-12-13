@@ -1,4 +1,4 @@
-# CONTEXT: @labayh-healthcare/native-chat (for agents)
+# CONTEXT: @native-dev-kit/react-native-chat (for agents)
 
 Everything an agent needs to use this library correctly, in one file. Exact names, exact types,
 the data flow, and the mistakes that are easy to make.
@@ -38,7 +38,7 @@ import {
   type ChatMessage,
   type AlbumItem,
   type Receipt,
-} from '@labayh-healthcare/native-chat';
+} from '@native-dev-kit/react-native-chat';
 ```
 
 `ReplyRef`, `Reaction`, `CardAction` and `ChatMessageKind` exist in `src/messages.ts` but are
@@ -170,8 +170,8 @@ beyond loading the image URIs you pass.
 - Do not mutate `messages` in place; replace the array.
 - Do not generate `id` during render.
 - Do not ship with `slowMotion` above 1.
-- Do not use absolute `raw.githubusercontent.com` URLs in the docs — this repository is private
-  and they render broken for everyone.
+- Do not use absolute `raw.githubusercontent.com` URLs in the docs — relative paths survive a
+  fork or a branch rename, and those do not.
 - Do not document a field as working on both platforms without checking both parsers
   (`ios/Chat/Model/ChatMessage.swift`, `android/.../chat/ChatMessage.kt`).
 

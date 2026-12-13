@@ -1,4 +1,4 @@
-# @labayh-healthcare/native-chat
+# @native-dev-kit/react-native-chat
 
 A Telegram-style chat screen, drawn natively: a SwiftUI screen on iOS, a Jetpack Compose screen
 on Android. One React component, `ChatScreen`, renders the whole thread — header, bubbles,
@@ -8,7 +8,7 @@ It is a **native screen, not a set of primitives**. You pass data and get events
 pass children, and React Native views cannot be placed inside it.
 
 ```tsx
-import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
+import { ChatScreen, type ChatMessage } from '@native-dev-kit/react-native-chat';
 
 const messages: ChatMessage[] = [
   { id: 'd1', at: Date.now(), kind: 'day', label: 'Today' },
@@ -29,11 +29,10 @@ const messages: ChatMessage[] = [
 
 ## Install
 
-The package is **not published to npm yet** and this repository is private, so install it from
-git with an account that has access:
+The package is **not on npm yet**. Until it is, install it from git:
 
 ```sh
-npm install git+ssh://git@github.com/dev-mohamedabdelnaby/react-native-chat.git
+npm install github:dev-mohamedabdelnaby/react-native-chat
 ```
 
 In a monorepo, point at a local checkout instead. Autolinking picks up the native code; there is
@@ -45,7 +44,7 @@ nothing to register by hand. Then set the two platform floors — see
 ```tsx
 import { useState } from 'react';
 import { SafeAreaView, StyleSheet } from 'react-native';
-import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
+import { ChatScreen, type ChatMessage } from '@native-dev-kit/react-native-chat';
 
 const INITIAL: ChatMessage[] = [
   { id: 'd1', at: Date.now(), kind: 'day', label: 'Today' },

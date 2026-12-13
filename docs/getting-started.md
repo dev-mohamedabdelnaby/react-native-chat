@@ -20,11 +20,10 @@ Everything the user does comes back as an event. The library never changes your 
 
 ## 1. Install the package
 
-The package is not on npm yet, and this repository is private. Install it from git with an
-account that has access:
+The package is not on npm yet. Until it is, install it from git:
 
 ```sh
-npm install git+ssh://git@github.com/dev-mohamedabdelnaby/react-native-chat.git
+npm install github:dev-mohamedabdelnaby/react-native-chat
 ```
 
 In a monorepo, depend on a local checkout instead. Autolinking adds the native code; there is
@@ -77,7 +76,7 @@ Every screen needs a size. The component has no default style, so pass `style={{
 any style that gives it one — without that it is 0 × 0 and blank.
 
 ```tsx
-import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
+import { ChatScreen, type ChatMessage } from '@native-dev-kit/react-native-chat';
 
 const MESSAGES: ChatMessage[] = [
   { id: 'd1', at: Date.now(), kind: 'day', label: 'Today' },

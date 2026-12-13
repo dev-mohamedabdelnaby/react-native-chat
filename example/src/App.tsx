@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { SafeAreaView, StatusBar, StyleSheet } from 'react-native';
-import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
+import {
+  ChatScreen,
+  type ChatMessage,
+} from '@native-dev-kit/react-native-chat';
 
 const MIN = 60_000;
 const now = Date.now();

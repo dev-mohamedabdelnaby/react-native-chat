@@ -12,7 +12,7 @@ Pod::Spec.new do |s|
 
   s.platforms    = { :ios => "16.0" }
   s.swift_version = "5.0"
-  s.source       = { :git => "https://github.com/Labayh-Healthcare/native-chat.git", :tag => "v#{s.version}" }
+  s.source       = { :git => "https://github.com/dev-mohamedabdelnaby/react-native-chat.git", :tag => "v#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp,metal}"
   s.private_header_files = "ios/**/*.h"

@@ -160,7 +160,7 @@ import {
   type ChatMessage,
   type AlbumItem,
   type Receipt,
-} from '@labayh-healthcare/native-chat';
+} from '@native-dev-kit/react-native-chat';
 ```
 
 `ReplyRef`, `Reaction`, `CardAction` and `ChatMessageKind` exist in the source but are **not

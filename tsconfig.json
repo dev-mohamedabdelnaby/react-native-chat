@@ -2,14 +2,14 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "@labayh-healthcare/native-chat": [
+      "@native-dev-kit/react-native-chat": [
         "./src/index"
       ]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
     "customConditions": [
-      "labayh-healthcare-native-chat-source",
+      "native-dev-kit-react-native-chat-source",
       "react-native-strict-api"
     ],
     "esModuleInterop": true,

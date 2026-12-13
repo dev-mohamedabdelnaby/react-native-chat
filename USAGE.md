@@ -1,4 +1,4 @@
-# Using @labayh-healthcare/native-chat
+# Using @native-dev-kit/react-native-chat
 
 ## The idea in one minute
 
@@ -29,7 +29,7 @@ Three things decide whether it works at all:
 ## The component
 
 ```tsx
-import { ChatScreen } from '@labayh-healthcare/native-chat';
+import { ChatScreen } from '@native-dev-kit/react-native-chat';
 ```
 
 It is the only component the package exports. Types alongside it: `ChatScreenProps`,
@@ -170,7 +170,7 @@ import {
   ChatScreen,
   type ChatMessage,
   type MenuAction,
-} from '@labayh-healthcare/native-chat';
+} from '@native-dev-kit/react-native-chat';
 
 export function Thread({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);

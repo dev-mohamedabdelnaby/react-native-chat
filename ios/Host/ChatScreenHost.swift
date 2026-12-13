@@ -5,7 +5,7 @@ import UIKit
 /// The chat screen in a `UIHostingController`. The props are observable state, so a prop change
 /// updates the mounted screen. `RNChatScreen.mm` sets the props and forwards the events.
 ///
-/// Ported from `LiquidGlassScreenHost` in @labayh-healthcare/native-liquid-glass: the view
+/// Ported from `LiquidGlassScreenHost` in @native-dev-kit/react-native-liquid-glass: the view
 /// controller attachment, the window style stack and the colour conversion are the same problems
 /// in both libraries, and the comments record why each of them is not the obvious thing.
 @objc public final class ChatScreenHost: UIView {

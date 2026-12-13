@@ -2538,9 +2538,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@labayh-healthcare/native-chat-example@workspace:example":
+"@native-dev-kit/react-native-chat-example@workspace:example":
   version: 0.0.0-use.local
-  resolution: "@labayh-healthcare/native-chat-example@workspace:example"
+  resolution: "@native-dev-kit/react-native-chat-example@workspace:example"
   dependencies:
     "@babel/core": "npm:^7.25.2"
     "@babel/preset-env": "npm:^7.25.3"
@@ -2560,9 +2560,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@labayh-healthcare/native-chat@workspace:.":
+"@native-dev-kit/react-native-chat@workspace:.":
   version: 0.0.0-use.local
-  resolution: "@labayh-healthcare/native-chat@workspace:."
+  resolution: "@native-dev-kit/react-native-chat@workspace:."
   dependencies:
     "@commitlint/config-conventional": "npm:^21.0.0"
     "@eslint/compat": "npm:^2.1.1"

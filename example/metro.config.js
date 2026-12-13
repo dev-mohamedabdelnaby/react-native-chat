@@ -13,7 +13,7 @@ const root = path.resolve(__dirname, '..');
 const config = withMetroConfig(getDefaultConfig(__dirname), {
   root,
   dirname: __dirname,
-  conditions: ['labayh-healthcare-native-chat-source'],
+  conditions: ['native-dev-kit-react-native-chat-source'],
 });
 
 module.exports = config;

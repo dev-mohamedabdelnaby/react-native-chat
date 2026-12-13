@@ -9,7 +9,7 @@ stacked is the first thing that looks wrong, so hide the navigator's.
 import { useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
-import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
+import { ChatScreen, type ChatMessage } from '@native-dev-kit/react-native-chat';
 
 type Stack = { Threads: undefined; Chat: { threadId: string; title: string } };
 

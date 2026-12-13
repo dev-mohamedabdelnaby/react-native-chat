@@ -48,8 +48,8 @@ yarn example android
 - **Document only what both platforms read.** A field in `messages.ts` that one side ignores is
   marked as such (`width`/`height` are iOS-only; `senderId` is read by neither). A field
   documented as working on both when it is not is worse than an undocumented one.
-- **Images and doc cross-links are relative paths.** This repository is private, so absolute
-  `raw.githubusercontent.com` URLs render as broken images for everyone, signed in or not.
+- **Images and doc cross-links are relative paths**, so they survive a fork, a branch rename and
+  a reader browsing the repo offline; absolute `raw.githubusercontent.com` URLs do not.
   `llms.txt` is the one exception: by convention it carries absolute `github.com/.../blob/main/`
   links.
 - `docs/` stays out of the npm package; `USAGE.md`, `CONTEXT.md`, `AGENTS.md`, `llms.txt` and
