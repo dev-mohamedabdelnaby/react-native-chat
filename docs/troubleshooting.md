@@ -46,8 +46,8 @@ The same is true of `onReact`: picking an emoji does not change the `reactions` 
 
 ## Reactions reappear or double up
 
-You are appending without checking `mine`. A reaction already marked `mine: true` coming back
-through `onReact` means the user removed it.
+You are appending without checking `mine`. The library only reports the pick; deciding that an
+emoji already marked `mine: true` means the user is taking it back is your app's.
 
 ## Tapping a photo does nothing
 

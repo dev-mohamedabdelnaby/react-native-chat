@@ -148,7 +148,7 @@ The tombstone left in place of a removed message. You supply the wording.
 ```
 
 Thread furniture: a date separator and a centred notice. Neither takes `mine` or any of the sent
-fields, and neither can be long-pressed.
+fields.
 
 ## What is exported
 

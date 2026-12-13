@@ -102,8 +102,7 @@ Leave it out and deleted messages never leave the thread.
 
 ### `onLoadMore()`
 
-The top of the loaded window came into view. Prepend older messages to `messages`; the screen
-keeps its scroll position.
+The top of the loaded window came into view. Prepend older messages to `messages`.
 
 ```tsx
 onLoadMore={async () => {
@@ -136,8 +135,9 @@ your app's.
 
 ### `onReact(messageId, emoji)`
 
-A reaction was picked from the long-press menu. Update that message's `reactions` array yourself
-— including removing the reaction when the same emoji comes back for one already marked `mine`.
+A reaction was picked from the long-press menu. The library reports the pick and nothing more —
+updating that message's `reactions` array is yours, including deciding that an emoji already
+marked `mine` means the user is taking it back.
 
 ### `onJumpTo(messageId)`
 

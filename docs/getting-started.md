@@ -58,7 +58,6 @@ buildscript {
     ext {
         minSdkVersion = 24
         compileSdkVersion = 37
-        targetSdkVersion = 36
         kotlinVersion = "2.2.0"
     }
 }

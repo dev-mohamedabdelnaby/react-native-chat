@@ -6,11 +6,12 @@ stacked is the first thing that looks wrong, so hide the navigator's.
 ## native-stack
 
 ```tsx
+import { useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { ChatScreen, type ChatMessage } from '@labayh-healthcare/native-chat';
 
-type Stack = { Threads: undefined; Chat: { threadId: string } };
+type Stack = { Threads: undefined; Chat: { threadId: string; title: string } };
 
 const Nav = createNativeStackNavigator<Stack>();
 
@@ -55,12 +56,16 @@ Three things make this work:
 
 ## Safe areas
 
-The native screen handles its own top inset for the header. Do not wrap it in a `SafeAreaView`
-that adds a second top inset, or the header sits too low. In the example app the `SafeAreaView`
-is there because the example has no navigator at all.
+The two platforms differ, and the difference is in the native code:
 
-The bottom is yours: if you put a composer below the screen, lay that out as a sibling and give
-`ChatScreen` the remaining space.
+- **Android** pads for the status bar itself (`statusBarsPadding()` on the screen's root). Add
+  nothing. React Native's own `SafeAreaView` is a no-op on Android anyway.
+- **iOS** does not. With `headerShown: false` the route's content runs under the status bar, so
+  the inset has to come from outside — a `SafeAreaView` around `ChatScreen` (what the example
+  app does), `useSafeAreaInsets()`, or the route's `contentStyle`.
+
+The bottom is yours on both: if you put a composer below the screen, lay it out as a sibling and
+give `ChatScreen` the remaining space.
 
 ## The hardware back button on Android
 
@@ -70,8 +75,8 @@ through to your navigator as usual, so `goBack` behaves normally. See
 [android.md](android.md#the-back-key) if you are debugging a back press that goes somewhere
 unexpected.
 
-## Keeping the thread while navigating away
+## Where the thread lives
 
-The messages live in your state, not in the native screen. Pushing another route and coming back
-re-mounts the screen and replays `messages` — scroll position is not preserved across an unmount,
-so lift the thread to a store if you need it to survive.
+In your state, not in the native screen. Pushing a route on top keeps this one mounted, so
+nothing is lost; but a route that is popped and pushed again starts from an empty screen unless
+the messages outlive it. Lift them to a store if they must survive leaving the route.

@@ -9,7 +9,6 @@ buildscript {
     ext {
         minSdkVersion = 24
         compileSdkVersion = 37
-        targetSdkVersion = 36
         kotlinVersion = "2.2.0"
     }
 }
@@ -17,9 +16,9 @@ buildscript {
 
 - **`compileSdkVersion 37`.** The screens use the Compose BOM `2026.09.00`, which needs it.
 - **`kotlinVersion` in `ext`.** The library applies the Kotlin Compose compiler plugin at *your*
-  Kotlin version — the compiler plugin and the Kotlin compiler must match exactly. If the key is
-  absent the library falls back to `2.2.0`, which fails the build when your app is on something
-  else.
+  Kotlin version — the compiler plugin and the Kotlin compiler must match exactly. Failing that
+  key it reads the `android.kotlinVersion` gradle property, and failing both it falls back to
+  `2.2.0`, which breaks the build when your app is on something else.
 - `newArchEnabled=true` in `android/gradle.properties`.
 
 Every version the library uses can be overridden the same way: put `composeBomVersion`,

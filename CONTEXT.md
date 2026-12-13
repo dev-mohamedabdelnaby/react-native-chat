@@ -132,8 +132,9 @@ string and is `JSON.parse`'d before your handler sees it.
 ```
 
 and inside `ChatRoute`, `ChatScreen` with `style={{ flex: 1 }}` and `onBack={navigation.goBack}`.
-Do not add a `SafeAreaView` top inset: the screen handles its own. A composer, if you have one,
-is a sibling below it.
+Top inset: Android pads for the status bar itself (`statusBarsPadding()` on the screen's root),
+iOS does not — on iOS the inset comes from a `SafeAreaView`, `useSafeAreaInsets()` or the route's
+`contentStyle`. A composer, if you have one, is a sibling below the screen.
 
 ## 7. Platform floors
 
@@ -154,6 +155,7 @@ is a sibling below it.
   framework-embedded `metallib` would go missing and the effect would fall back to particles.
 - Android routes the back key through its own dispatcher so the screen's internal handlers win
   over React Native's; with none active, the key reaches your navigator as usual.
+- Android applies its own status-bar padding; iOS does not (see section 6).
 
 ## 9. What the library does NOT do
 
