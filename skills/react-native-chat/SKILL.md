@@ -18,13 +18,10 @@ explain a prop or event to the user, use `USAGE.md` next to it.
 - Bare React Native CLI app, React Native 0.88, New Architecture on. Expo and the old
   architecture are not supported: stop and tell the user.
 - iOS 16.0+. Android minSdk 24 with compileSdk 37.
-- The package is not on npm yet; it installs from git
-  (`github:dev-mohamedabdelnaby/react-native-chat`).
 
 ## Install
 
-1. `npm install github:dev-mohamedabdelnaby/react-native-chat`, or depend on a local checkout in
-   a monorepo.
+1. `npm install @native-dev-kit/react-native-chat` (or `yarn add`).
 2. iOS: `platform :ios, '16.0'` in `ios/Podfile`, then
    `cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install`.
 3. Android: in `android/build.gradle` `ext`, set `compileSdkVersion = 37`,

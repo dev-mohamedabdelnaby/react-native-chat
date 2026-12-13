@@ -20,10 +20,8 @@ Everything the user does comes back as an event. The library never changes your 
 
 ## 1. Install the package
 
-The package is not on npm yet. Until it is, install it from git:
-
 ```sh
-npm install github:dev-mohamedabdelnaby/react-native-chat
+npm install @native-dev-kit/react-native-chat
 ```
 
 In a monorepo, depend on a local checkout instead. Autolinking adds the native code; there is

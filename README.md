@@ -29,10 +29,8 @@ const messages: ChatMessage[] = [
 
 ## Install
 
-The package is **not on npm yet**. Until it is, install it from git:
-
 ```sh
-npm install github:dev-mohamedabdelnaby/react-native-chat
+npm install @native-dev-kit/react-native-chat
 ```
 
 In a monorepo, point at a local checkout instead. Autolinking picks up the native code; there is
