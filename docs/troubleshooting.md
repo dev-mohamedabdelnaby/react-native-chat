@@ -1,5 +1,10 @@
 # Troubleshooting
 
+## `Unable to resolve module @native-dev-kit/react-native-chat`
+
+Metro is serving a stale cache — most often after the package was added, moved or renamed.
+Restart it with `npx react-native start --reset-cache`.
+
 ## The screen is blank
 
 **No sizing style.** The native view has no intrinsic size, so without one it is 0 × 0:
@@ -65,13 +70,17 @@ static linkage — check that `ReactNativeChat.bundle` is in the built app. See
 compiler plugin must be the same version as the Kotlin compiler. See
 [android.md](android.md#what-it-needs).
 
-## `pod install` fails
+## `pod install` fails, or `run-ios` dies on `Encoding::CompatibilityError`
 
-CocoaPods needs a UTF-8 locale:
+CocoaPods needs a UTF-8 locale, and neither your shell nor `react-native run-ios` sets one for
+it:
 
 ```sh
 cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install
+LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npx react-native run-ios
 ```
+
+The giveaway is `Unicode Normalization not appropriate for ASCII-8BIT` in the Ruby backtrace.
 
 ## Two headers
 

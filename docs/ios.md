@@ -17,6 +17,16 @@ cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install
 CocoaPods needs a UTF-8 locale; without it `pod install` fails on the podspec. Autolinking adds
 the pod, named `ReactNativeChat`.
 
+The same holds for `npx react-native run-ios`, which runs `pod install` for you without setting
+the locale itself:
+
+```sh
+LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npx react-native run-ios
+```
+
+Without it the run fails with `Unicode Normalization not appropriate for ASCII-8BIT`, which reads
+like a bug in the library and is not one.
+
 ## How it is built
 
 `ios/RNChatScreen.mm` is the Fabric component. It owns a `ChatScreenHost` (`ios/Host/`), a
