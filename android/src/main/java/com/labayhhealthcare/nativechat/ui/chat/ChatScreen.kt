@@ -559,8 +559,14 @@ private fun MessageList(
         }
         items(rows.size, key = { rows[it].key }) { index ->
             // The rest close the gap on iOS's delete spring; a deleted row goes at once, since its
-            // dust is already drawn over it.
-            Box(Modifier.animateItem(fadeOutSpec = null, placementSpec = spring(0.9f, 195f, IntOffset.VisibilityThreshold))) {
+            // dust is already drawn over it. My own bubble appears in place without a fade: the
+            // server's id replaces the local one a moment later, and a second fade-in would flicker.
+            val mine = (rows[index] as? ChatRow.Item)?.message?.isOutgoing == true
+            Box(Modifier.animateItem(
+                fadeInSpec = if (mine) null else spring(stiffness = Spring.StiffnessMediumLow),
+                fadeOutSpec = null,
+                placementSpec = spring(0.9f, 195f, IntOffset.VisibilityThreshold),
+            )) {
                 when (val row = rows[index]) {
                     is ChatRow.Day -> DateChip(row.label)
                     is ChatRow.System -> SystemNote(row.text)
