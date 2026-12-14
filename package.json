@@ -24,6 +24,8 @@
     "AGENTS.md",
     "llms.txt",
     "skills",
+    "LICENSE-AndroidLiquidGlass",
+    "LICENSE-Liquid-Glass-Android",
     "!ios/build",
     "!android/build",
     "!android/gradle",

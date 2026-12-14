@@ -200,3 +200,9 @@ flow and every known gotcha in one file. There is also a skill at
 ## License
 
 MIT
+
+The Android glass engine includes code from
+[AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by Kyant, Apache-2.0
+([LICENSE-AndroidLiquidGlass](LICENSE-AndroidLiquidGlass)), and follows the lens shader of
+[Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android) by pandadog, MIT
+([LICENSE-Liquid-Glass-Android](LICENSE-Liquid-Glass-Android)). Each such file says so at its top.
