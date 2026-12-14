@@ -7,7 +7,7 @@ Key rules: give it `style={{ flex: 1 }}` or it is 0 × 0 and blank; keep every `
 ## Agent context
 
 - [CONTEXT.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/CONTEXT.md): how the library works inside, with file paths, the exact API, the data flow, the rules, the gotchas and how to build and verify
-- [USAGE.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/USAGE.md): every prop and event in plain language, with working examples
+- [USAGE.md](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/USAGE.md): every prop and event in plain language, with working examples: the thread and paging, the header and its menu, the composer (`onSend` with `OutgoingMessage`, `onEdit`, `onTyping`), the look (glass, wallpapers, colours, Android glass options), what the screen does itself for each menu action, the `ref` methods
 - [Agent skill](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/skills/react-native-chat/SKILL.md): install and use steps
 
 ## Docs

@@ -55,7 +55,12 @@ Otherwise:
 3. `headerShown: false` on the route — the screen draws its own header.
 4. Add the events the app needs: `onLoadMore` (prepend older messages), `onMenuAction`
    (`reply | copy | save | edit | pin | forward`), `onReact`, `onJumpTo`, `onOpenMedia`,
-   `onRetry`, `onCardAction`.
+   `onRetry`, `onCardAction`; the header's `onCall`, `onAvatarPress` and `headerMenu` with
+   `onHeaderAction`. With `composer` (Android and iOS 18+): `onSend` (an `OutgoingMessage`:
+   show it as `sending`, upload, replace), `onEdit`, `onTyping`.
+   A `ref` (`ChatScreenHandle`) drives it: `scrollToBottom`, `scrollToMessage`,
+   `focusComposer`, `dismissKeyboard`, `setDraft`. `onJumpTo` fires only for a message that is
+   not loaded: load around it, then `scrollToMessage`.
 5. For a domain message (an appointment, a prescription, a transfer), use a `card` message rather
    than reaching for a React component — the screen cannot host one. Its buttons come back
    through `onCardAction`.

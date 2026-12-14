@@ -2,7 +2,23 @@
 
 A Telegram-style chat screen, drawn natively: a SwiftUI screen on iOS, a Jetpack Compose screen
 on Android. One React component, `ChatScreen`, renders the whole thread — header, bubbles,
-long-press menu, reactions, media, the delete animation — from an array of messages.
+long-press menu, reactions, media, the delete animation, and a composer for text, voice notes,
+photos and files — from an array of messages. Or let `<Chat>` run the thread against your
+backend.
+
+<table>
+<tr><th>iOS 26, light</th><th>iOS 26, dark</th><th>Android, glass</th></tr>
+<tr>
+<td><img src="docs/assets/ios-light.png" width="240" alt="iOS chat in light mode: a pinned message, a file reply, a video with a reaction, a failed upload with retry and a deleted message, over the Liquid Glass header and composer"></td>
+<td><img src="docs/assets/ios-dark.png" width="240" alt="iOS chat in dark mode: an appointment card, a voice note and a photo with a caption, with the floating day and the blur under the composer"></td>
+<td><img src="docs/assets/android-glass-dark.png" width="240" alt="Android chat with frosted glass: right-to-left text, a pinned message, an appointment card and a voice note"></td>
+</tr>
+</table>
+
+<table>
+<tr><th>The long-press menu</th></tr>
+<tr><td><img src="docs/assets/ios-menu.png" width="240" alt="Long-pressing a voice note: a row of reactions above it and Reply, Pin, Forward, Delete and Select below"></td></tr>
+</table>
 
 It is a **native screen, not a set of primitives**. You pass data and get events back; you do not
 pass children, and React Native views cannot be placed inside it.
@@ -47,7 +63,7 @@ does not declare it for you.
 
 ```tsx
 import { useState } from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { ChatScreen, type ChatMessage } from '@native-dev-kit/react-native-chat';
 
 const INITIAL: ChatMessage[] = [
@@ -59,19 +75,25 @@ const INITIAL: ChatMessage[] = [
 export default function App() {
   const [messages, setMessages] = useState(INITIAL);
 
+  // Edge to edge: the screen keeps its header and composer clear of the system bars itself.
   return (
-    <SafeAreaView style={styles.fill}>
-      <ChatScreen
-        style={styles.fill}
-        title="Ahmed Mahmoud"
-        subtitle="online"
-        messages={messages}
-        onBack={() => console.log('back')}
-        // The dust animation has already finished when this fires. Dropping the ids here is
-        // what closes the gap; until you do, the rows stay on screen.
-        onDelete={(ids) => setMessages((all) => all.filter((m) => !ids.includes(m.id)))}
-      />
-    </SafeAreaView>
+    <ChatScreen
+      style={styles.fill}
+      title="Ahmed Mahmoud"
+      subtitle="online"
+      messages={messages}
+      composer
+      onSend={(message) =>
+        setMessages((all) => [
+          ...all,
+          { id: `m${Date.now()}`, at: Date.now(), kind: 'text', mine: true, text: message.text },
+        ])
+      }
+      onBack={() => console.log('back')}
+      // The dust animation has already finished when this fires. Dropping the ids here is
+      // what closes the gap; until you do, the rows stay on screen.
+      onDelete={(ids) => setMessages((all) => all.filter((m) => !ids.includes(m.id)))}
+    />
   );
 }
 
@@ -140,13 +162,16 @@ picker (the system's on iOS, a Material sheet on Android) and resolves with the 
 | Event | Arguments | When |
 |---|---|---|
 | `onBack` | — | The header's back button was tapped. |
-| `onLoadMore` | — | The top of the loaded window came into view. Prepend older messages. |
-| `onOpenMedia` | `(messageId)` | A photo, video, album or file was tapped. On Android the screen opens photos and videos in its own full-screen viewer (zoom, swipe down to close, share); the event still fires. |
+| `onSend` | `(message: OutgoingMessage)` | The composer sent: `{ text, replyToId?, attachments }`, attachments with local `uri`s. Show it as `sending`, upload, replace. |
+| `onEdit` | `(messageId, text)` | The user edited a message in the composer and saved. Replace the text, set `edited`. |
+| `onTyping` | `(typing)` | The draft became non-empty, or emptied or was sent: send your presence. |
+| `onLoadMore` | — | The user scrolled up to the loader and the list came to rest. Prepend older messages; the screen keeps the reader's place and asks once per scroll. |
+| `onOpenMedia` | `(messageId)` | A photo, video, album or file was tapped. The screens open photos and videos in their own full-screen viewer (zoom, swipe down to close) and local files in a preview; a remote file is yours to open. |
 | `onAvatarPress` | — | The header's avatar was tapped; the native apps open the chat's settings from it. |
 | `onCall` | — | The header's call button was tapped. Without it the button says calls are not available yet. Android and iOS 18+. |
 | `onHeaderAction` | `(actionId)` | A `headerMenu` option was picked. |
 | `onRetry` | `(messageId)` | Retry was tapped on a failed message. |
-| `onJumpTo` | `(messageId)` | A reply quote was tapped; scroll to the original. |
+| `onJumpTo` | `(messageId)` | A reply quote or the pinned bar points at a message that is not loaded: load around it, then `ref.scrollToMessage(id)`. A loaded one the screen scrolls to itself. |
 | `onCardAction` | `(messageId, actionId)` | A button on a `card` message was tapped. |
 | `onReact` | `(messageId, emoji)` | A reaction was picked. |
 | `onMenuAction` | `(messageId, action)` | `reply`, `copy`, `save`, `edit`, `pin` or `forward`. |
@@ -154,6 +179,10 @@ picker (the system's on iOS, a Material sheet on Android) and resolves with the 
 
 Every event is optional, but an event you do not handle is a feature the user cannot finish —
 `onDelete` above all: without it, deleted rows never leave the thread.
+
+Through a `ref` (`ChatScreenHandle`): `scrollToBottom(animated?)`, `scrollToMessage(id)`,
+`focusComposer()`, `dismissKeyboard()`, `setDraft(text)`. Each prop and event, with what the
+screen does by itself and what is yours: [USAGE.md](USAGE.md).
 
 ## Message kinds
 

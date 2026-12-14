@@ -76,6 +76,14 @@ wrong place.
 request wins, and when the last screen unmounts the window gets its own value back. A value your
 app wrote since — a `StatusBar` style, say — is treated as the app's and is not overwritten.
 
+## Permissions
+
+The library's manifest declares what the composer needs, and Gradle merges it into your app:
+`CAMERA`, `RECORD_AUDIO`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`,
+`READ_MEDIA_VISUAL_USER_SELECTED` (Android 14's "selected photos"), and `READ_EXTERNAL_STORAGE`
+up to Android 12. Each is asked for only when the user first opens the camera, the microphone or
+the gallery; a denied one shows a button to the app's settings, and coming back re-checks it.
+
 ## Documents in the Files tab
 
 The composer's Files tab always offers "Browse Files", the system picker. To list every PDF,

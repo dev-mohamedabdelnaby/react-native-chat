@@ -30,7 +30,8 @@ export type ChatWallpaper =
   | 'forest'
   | 'graphite'
   | 'rose'
-  /** `wallpaperColor`, fading to black (a soft tint of it in light mode). */
+  /** A gradient from `wallpaperColor`, the same in both modes: a dark colour fades to black, a
+   *  light one only deepens a little. */
   | 'custom';
 
 export type HeaderMenuItem = {
