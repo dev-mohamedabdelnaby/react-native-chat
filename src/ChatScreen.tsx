@@ -87,11 +87,11 @@ export type ChatScreenProps = {
   composerBlur?: boolean;
   /** Android, Glass style: a colour washed into the glass. Default none. */
   glassTint?: ColorValue;
-  /** Your bubbles' base colour: as is in dark mode, a soft tint of it in light mode. */
   /** The colour of the `'custom'` wallpaper. */
   wallpaperColor?: ColorValue;
+  /** Your bubbles' colour, drawn exactly as given in light and dark mode. */
   outgoingBubbleColor?: ColorValue;
-  /** The other side's bubbles' base colour, read the same way. */
+  /** The other side's bubbles' colour, read the same way. */
   incomingBubbleColor?: ColorValue;
   /** The pinned bar's accent: its title and the pin marks. Default a soft violet. */
   pinColor?: ColorValue;

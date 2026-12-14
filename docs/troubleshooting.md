@@ -91,9 +91,15 @@ The screen draws its own. Set `headerShown: false` on the route — see
 
 `slowMotion` is above 1. It is a development aid; ship with `1` (or leave it out).
 
+## PDFs and documents do not show in the Files tab (Android)
+
+The app does not declare `MANAGE_EXTERNAL_STORAGE`, so the tab only offers "Browse Files". See
+[android.md](android.md#documents-in-the-files-tab).
+
 ## Known limits
 
-- **No composer.** The library draws the thread, not an input bar. Lay yours out as a sibling.
+- **The composer is opt-in.** Pass `composer` for the native input bar (Android and iOS 18+);
+  otherwise lay yours out as a sibling.
 - **No media viewer, no audio playback of your own choosing** — `onOpenMedia` is where your
   screen takes over.
 - **No children, no styling API.** It is a native screen; nothing inside it is a React view.

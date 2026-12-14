@@ -43,6 +43,18 @@ The library's namespace is `com.labayhhealthcare.nativechat`.
 `host/ComposeHost.kt` mounts the Compose tree inside the React Native view hierarchy, with
 `host/ChatLifecycleOwner.kt` giving it a lifecycle of its own.
 
+The lifecycle follows the app's (`ProcessLifecycleOwner`) while the view is attached, so the
+screen pauses and resumes with it: coming back from Settings re-checks the gallery and files
+permissions without reopening the sheet.
+
+`pickColor()` is the `ChatColorPicker` TurboModule (`ChatColorPickerModule.kt`): a Material
+bottom sheet (`settings/ColorPickerSheet.kt`) in its own window, so it sits above a React Native
+`Modal` too.
+
+Tapping the pinned bar glides to the message in a fixed time rather than through every row in
+between: it lands about a screen away, then eases the message to the middle (`JUMP_MILLIS` and
+`JumpEasing` in `ui/chat/ChatScreen.kt`).
+
 `messages` arrives as **one JSON string** — codegen carries only flat scalars — and is parsed in
 `chat/ChatMessage.kt` and diffed by `id`. `onDelete`'s `messageIds` goes back the same way.
 
@@ -63,6 +75,22 @@ wrong place.
 `host/SystemBarIcons.kt` keeps one window setting shared between mounted screens: the latest
 request wins, and when the last screen unmounts the window gets its own value back. A value your
 app wrote since — a `StatusBar` style, say — is treated as the app's and is not overwritten.
+
+## Documents in the Files tab
+
+The composer's Files tab always offers "Browse Files", the system picker. To list every PDF,
+document and archive on the device, the way the native apps do, declare
+`android.permission.MANAGE_EXTERNAL_STORAGE` in your app's manifest:
+
+```xml
+<uses-permission
+    android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+    tools:ignore="ScopedStorage" />
+```
+
+The tab then offers "Show All Documents", which opens the system's "All files access" switch.
+Play allows this permission only for apps whose core purpose needs it, so the library does not
+declare it for you, and without it the row is not shown.
 
 ## Fields Android ignores
 

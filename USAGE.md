@@ -79,6 +79,53 @@ above 1 leaves users staring at a dissolving message.
 
 Required in practice. See rule 2 above.
 
+### The composer: `composer`, `placeholder`, `composerBlur`
+
+`composer` draws the native input bar under the thread (text, voice recording, attachments); it
+is off by default, so an app with its own input bar keeps it. What the user sends arrives in
+`onSend`. `composerBlur` (default `true`) puts a soft blur behind it, down through the bottom
+inset, so the thread fades under the bar instead of being cut: iOS 26's own bottom scroll edge, a
+fading material on iOS 18–25 and the same frost on Android. Pass `false` for a clear bar.
+
+### Colours
+
+Every colour prop is drawn exactly as you give it, in light and in dark mode: pick a dark bubble
+in light mode and it stays dark. The full list is in the README's props table
+(`wallpaperColor`, `outgoingBubbleColor`, `incomingBubbleColor`, `pinColor`, `avatarColor`).
+
+Text colours are optional. Left out, a text follows what it sits on: light text on a dark bubble
+or wallpaper, dark on a light one. Given, it is used as is:
+
+```tsx
+<ChatScreen
+  style={{ flex: 1 }}
+  title="Ahmed"
+  messages={messages}
+  outgoingTextColor="#FFFFFF" // your bubbles' text, with its time, ticks and reply quotes
+  incomingTextColor="#1C1C1E" // theirs
+  headerTextColor="#FFD60A" // the title and the presence line
+  pinTextColor="#64D2FF" // the pinned bar's message line
+/>
+```
+
+On Android's Material top bar, a solid surface, the header's text follows the theme rather than
+the wallpaper when `headerTextColor` is left out.
+
+### A colour picker for your settings screen: `pickColor()`
+
+```tsx
+import { pickColor } from '@native-dev-kit/react-native-chat';
+
+async function chooseBubbleColor(current: string) {
+  const color = await pickColor({ initial: current, title: 'Your Messages', dark: false });
+  return color; // '#RRGGBB'
+}
+```
+
+It opens the platform's own picker (`UIColorPickerViewController` on iOS, a Material sheet on
+Android) in light or dark to match `dark`, and resolves with the colour picked as `#RRGGBB`, or
+with `initial` when the user closes it without changing anything.
+
 ## Events
 
 All optional, all plain callbacks. The library acts on none of them itself — it reports, your app
@@ -102,7 +149,12 @@ Leave it out and deleted messages never leave the thread.
 
 ### `onLoadMore()`
 
-The top of the loaded window came into view. Prepend older messages to `messages`.
+The user scrolled up to the loader above the oldest row and the list came to rest there. Prepend
+older messages to `messages`, and keep `hasMore` true while there are more.
+
+The screen asks once per scroll: after a page lands it waits until the user scrolls up to the
+loader again, and the page goes in above what they are reading without moving it, so the new rows
+take the loader's place.
 
 ```tsx
 onLoadMore={async () => {

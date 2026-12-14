@@ -48,6 +48,24 @@ like a bug in the library and is not one.
 observable state on a model, so setting a prop updates the mounted SwiftUI screen rather than
 rebuilding it.
 
+On **iOS 18 and later** the host shows the screen in `ios/Next/` instead: the native showcase's
+SwiftUI chat with its composer (`NextChatRoot` → `ChatView`), fed by the same props. iOS 16–17
+keep `ChatScreenRoot`. Notes on the iOS 18 screen:
+
+- **Older pages keep your place.** The thread is a plain `VStack` (exact heights, so "scroll to
+  the newest" lands exactly). When an older page lands, the rows go in without animation and the
+  scroll position moves down by exactly the height they added, in the same frame, so what you are
+  reading does not move. SwiftUI's `defaultScrollAnchor(.bottom, for: .sizeChanges)` does not hold
+  the position for this case, which is why it is done by hand. `onLoadMore` fires once per scroll,
+  when the list comes to rest with the loader on screen.
+- **The day floats.** A `VStack` has no pinned headers, so the day of the top row is drawn over the
+  list under the header, and hides while the next day's own pill reaches the top.
+- **The composer's blur** (`composerBlur`) is `safeAreaBar` with a soft bottom scroll edge on
+  iOS 26, and a fading `.ultraThinMaterial` behind the bar on iOS 18–25.
+
+`pickColor()` is the `ChatColorPicker` TurboModule (`ios/RNChatColorPicker.mm`): a
+`UIColorPickerViewController` sheet, its colour converted to sRGB before it goes back as hex.
+
 `messages` arrives as **one JSON string**. React Native's codegen carries only flat scalars, so
 the thread travels serialised and is parsed and diffed by `id` on the native side. The same is
 true in reverse for `onDelete`, whose `messageIds` is a JSON array.
