@@ -1,3 +1,23 @@
+# The example
+
+The native chat screen, driven from React. The screen is the same on every run; the app only
+changes its props.
+
+```
+src/
+  App.tsx                 Redux Provider; reads the saved settings before the first frame
+  chat/ChatRoom.tsx       <Chat> with a mock backend, filling the window (no safe-area view)
+  chat/thread.ts          today's showcase thread plus six days of history, served 25 rows a page
+  store/settingsSlice.ts  the settings: theme, style, gallery, Android glass, and one colour set per mode
+  store/index.ts          the store; saves to AsyncStorage 300 ms after the last change
+  theme/useChatTheme.ts   settings → <Chat> props for the mode on screen
+  theme/palette.ts        the native apps' wallpapers and bubble colours
+  settings/               the Chat Settings screen, opened from the chat's avatar
+```
+
+Colours are kept per mode: what you pick in dark mode stays dark mode's, and light mode keeps
+its own. Switch the theme in Chat Settings to edit the other set. `yarn test` checks the store.
+
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
 # Getting Started

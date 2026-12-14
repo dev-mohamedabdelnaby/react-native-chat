@@ -1,6 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The Files tab lists every PDF, document and archive on the device, as the native showcase
+         does, once "All files access" is on in Settings. Play allows this only for apps whose core
+         purpose needs it: without it the tab keeps "Browse Files". -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <application
       android:name=".MainApplication"
