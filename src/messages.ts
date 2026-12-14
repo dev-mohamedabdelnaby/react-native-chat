@@ -14,6 +14,7 @@ type Sent = Common & {
   senderLabel?: string;
   receipt?: Receipt;
   edited?: boolean;
+  /** Shown in the floating pin bar at the top; tapping it scrolls to the message. */
   pinned?: boolean;
   /** Upload or download progress, 0..1. Omit when the message is settled. */
   progress?: number;
@@ -101,3 +102,34 @@ export type ChatMessage =
   | (Common & { kind: 'system'; text: string });
 
 export type ChatMessageKind = ChatMessage['kind'];
+
+/** One thing the composer sends with a message: a picked photo, video or file, or a recording.
+ *  `uri` is a local file (`file://` or a content URI on Android); uploading it is the app's job. */
+export type OutgoingAttachment =
+  | { kind: 'image'; uri: string; width?: number; height?: number }
+  | {
+      kind: 'video';
+      uri: string;
+      /** Seconds. */
+      duration: number;
+      width?: number;
+      height?: number;
+    }
+  | { kind: 'file'; uri: string; name: string; size: number; mime?: string }
+  | {
+      kind: 'voice';
+      uri: string;
+      /** Seconds. */
+      duration: number;
+      /** One amplitude per bar, 0..1: pass it back as the `voice` message's `waveform`. */
+      waveform: number[];
+    };
+
+/** What the native composer hands to `onSend`. A recording made with nothing waiting goes out
+ *  alone: `text` is '' and `attachments` holds the one voice note. */
+export type OutgoingMessage = {
+  text: string;
+  /** The message the reply bar quoted, when the user picked Reply first. */
+  replyToId?: string;
+  attachments: OutgoingAttachment[];
+};

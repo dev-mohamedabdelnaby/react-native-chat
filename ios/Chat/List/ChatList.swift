@@ -17,6 +17,8 @@ struct ChatList: View {
   let onAction: (ChatAction) -> Void
   /// Hands a deleted bubble's picture to the screen, which dissolves it above the list.
   let onSnapshot: (String, CGImage, CGRect) -> Void
+  /// A scroll asked for from JS.
+  var scrollRequest: ScrollRequest? = nil
 
   private let bottomAnchor = "chat.bottom"
 
@@ -45,6 +47,17 @@ struct ChatList: View {
         // The one-parameter onChange: the two-parameter form is iOS 17+ and the floor here is 16.
         .onChange(of: newestId) { _ in
           withAnimation(.easeOut(duration: 0.22)) { proxy.scrollTo(bottomAnchor, anchor: .bottom) }
+        }
+        .onChange(of: scrollRequest) { request in
+          guard let request else { return }
+          let scroll = {
+            if let id = request.messageId {
+              proxy.scrollTo(id, anchor: .center)
+            } else {
+              proxy.scrollTo(bottomAnchor, anchor: .bottom)
+            }
+          }
+          if request.animated { withAnimation(.easeOut(duration: 0.3), scroll) } else { scroll() }
         }
       }
     }

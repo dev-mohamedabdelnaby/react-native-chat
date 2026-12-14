@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Everything the library writes lives under nativechat/, which ChatCache.clear() removes. -->
+    <cache-path name="nativechat" path="nativechat/" />
+</paths>

@@ -37,6 +37,12 @@ In a monorepo, point at a local checkout instead. Autolinking picks up the nativ
 nothing to register by hand. Then set the two platform floors — see
 [docs/getting-started.md](docs/getting-started.md).
 
+On Android the attachment sheet's Files tab offers "Browse Files" (the system picker) to every app.
+To also list every PDF, document and archive on the device, as the native apps do, declare
+`android.permission.MANAGE_EXTERNAL_STORAGE` in your app's manifest; the tab then offers to turn
+on "All files access". Play allows it only for apps whose core purpose needs it, so the library
+does not declare it for you.
+
 ## Quick start
 
 ```tsx
@@ -72,6 +78,22 @@ export default function App() {
 const styles = StyleSheet.create({ fill: { flex: 1 } });
 ```
 
+## Or let it run the chat: `<Chat>`
+
+Pass your backend instead of a thread, and `<Chat>` loads, pages, sends, edits, deletes, pins and
+reacts by itself, showing each change at once and undoing what the backend refuses. Your app
+drives it through `ref` methods (`send`, `receive`, `scrollToMessage`, `focusComposer`…), and
+`clearChatCache()` wipes what it saved on the device at sign-out. See
+[docs/backend.md](docs/backend.md).
+
+For a settings screen of your own, `pickColor({ initial, title, dark })` opens the native colour
+picker (the system's on iOS, a Material sheet on Android) and resolves with the colour picked,
+`#RRGGBB`.
+
+```tsx
+<Chat style={{ flex: 1 }} title="Ahmed" backend={{ load, send }} />
+```
+
 ## The three rules
 
 1. **Give it a size.** The native screen has no intrinsic size. Without `style={{ flex: 1 }}` (or
@@ -91,6 +113,24 @@ const styles = StyleSheet.create({ fill: { flex: 1 } });
 | `avatar` | `string` | `''` | A URI. Empty falls back to the title's initials. |
 | `appearance` | `'system' \| 'light' \| 'dark'` | `'system'` | |
 | `layoutDirection` | `'system' \| 'ltr' \| 'rtl'` | `'system'` | See [docs/layout-direction.md](docs/layout-direction.md). |
+| `chatStyle` | `'glass' \| 'material'` | `'glass'` | The screen's surfaces. Glass is frosted on Android, Liquid Glass on iOS 26+ and a blurred material on iOS 18–25. Android and iOS 18+. |
+| `controlShape` | `'pill' \| 'labeled' \| 'glow'` | `'pill'` | How the header's and composer's buttons are drawn in the Glass style. Android only. |
+| `glowIntensity` | `number` (0–1) | the engine's | The glow of `controlShape: 'glow'`. Android only. |
+| `glassOpaque` | `boolean` | `false` | Solid glass instead of see-through, in the Glass style. Android only. |
+| `glassTint` | `ColorValue` | none | A colour washed into the glass, in the Glass style. Android only. |
+| `wallpaper` | `'midnight' \| 'ocean' \| 'sunset' \| 'forest' \| 'graphite' \| 'rose' \| 'custom'` | `'midnight'` | `'custom'` draws `wallpaperColor`. Android and iOS 18+. |
+| `wallpaperColor` | `ColorValue` | a dark violet | The `'custom'` wallpaper, drawn as given in either mode: a dark colour fades to black, a light one deepens slightly. Android and iOS 18+. |
+| `outgoingBubbleColor`, `incomingBubbleColor` | `ColorValue` | built-in | Drawn exactly as given, in light and dark mode; the text on it is white or near-black by its lightness. Without them, the built-in colours are tinted in light mode as the native apps do. Pass a value per mode to theme each. Android and iOS 18+. |
+| `composerBlur` | `boolean` | `true` | A soft blur behind the composer, down through the bottom inset: iOS 26's bottom scroll edge, the same frost on Android in either style. Android and iOS 18+. |
+| `pinColor` | `ColorValue` | a soft violet | The pinned bar's title and pin marks, used as given. Android and iOS 18+. |
+| `avatarColor` | `ColorValue` | purple | The header avatar's circle when there is no `avatar` picture, used as given. Android and iOS 18+. |
+| `outgoingTextColor`, `incomingTextColor` | `ColorValue` | auto | The bubbles' text, used as given; their time, ticks and reply quotes follow it. Left out: white on a dark bubble, near-black on a light one. Android and iOS 18+. |
+| `headerTextColor` | `ColorValue` | auto | The header's title and subtitle. Left out: by the wallpaper's lightness; on Android's Material top bar, a solid surface, the theme's text colour. Android and iOS 18+. |
+| `pinTextColor` | `ColorValue` | the theme's text | The pinned bar's message line. Android and iOS 18+. |
+| `frostedParts` | `FrostedPart[]` | `[]` | With `'material'`: parts drawn as frosted glass anyway. Android only. |
+| `headerMenu` | `HeaderMenuItem[]` | `[]` | Your options in the header's ⋯ menu: `{id, title, icon?, destructive?}`, `icon` an SF Symbol name. The ⋯ shows only when there are some. Android and iOS 18+. |
+| `loading`, `hasMore` | `boolean` | `false` | Placeholder bubbles while the first page loads, and above the oldest row while older ones can still load. `<Chat>` sets both. Android and iOS 18+. |
+| `galleryFilter`, `gallerySelection` | `'photosAndVideos' \| 'photos'`, `'multiple' \| 'single'` | both first | The composer's gallery. |
 | `slowMotion` | `number` | `1` | Multiplies the delete animation's duration, clamped natively to 1…20. A development aid; do not ship with it above 1. |
 | `style` | `StyleProp<ViewStyle>` | — | Required in practice; see rule 1. |
 | `testID` | `string` | — | |
@@ -101,7 +141,10 @@ const styles = StyleSheet.create({ fill: { flex: 1 } });
 |---|---|---|
 | `onBack` | — | The header's back button was tapped. |
 | `onLoadMore` | — | The top of the loaded window came into view. Prepend older messages. |
-| `onOpenMedia` | `(messageId)` | A photo, video or album was tapped. |
+| `onOpenMedia` | `(messageId)` | A photo, video, album or file was tapped. On Android the screen opens photos and videos in its own full-screen viewer (zoom, swipe down to close, share); the event still fires. |
+| `onAvatarPress` | — | The header's avatar was tapped; the native apps open the chat's settings from it. |
+| `onCall` | — | The header's call button was tapped. Without it the button says calls are not available yet. Android and iOS 18+. |
+| `onHeaderAction` | `(actionId)` | A `headerMenu` option was picked. |
 | `onRetry` | `(messageId)` | Retry was tapped on a failed message. |
 | `onJumpTo` | `(messageId)` | A reply quote was tapped; scroll to the original. |
 | `onCardAction` | `(messageId, actionId)` | A button on a `card` message was tapped. |
@@ -123,6 +166,8 @@ lines of text and buttons from data, and its buttons come back through `onCardAc
 Each kind, field by field: [docs/messages.md](docs/messages.md).
 
 ## Docs
+
+- [docs/backend.md](docs/backend.md) — `<Chat>`, the backend it calls, its `ref` methods, `clearChatCache()`
 
 - [docs/getting-started.md](docs/getting-started.md) — install and the platform setup
 - [USAGE.md](USAGE.md) — the whole API with working examples

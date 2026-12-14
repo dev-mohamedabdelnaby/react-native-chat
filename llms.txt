@@ -12,8 +12,9 @@ Key rules: give it `style={{ flex: 1 }}` or it is 0 × 0 and blank; keep every `
 
 ## Docs
 
-- [README](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/README.md): overview, requirements, install, quick start, props, events, message kinds
+- [README](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/README.md): overview, requirements, install, quick start, props (colours, text colours, `composerBlur`), events, message kinds, `pickColor()` for a native colour picker
 - [Getting started](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/getting-started.md): install, iOS and Android setup, the first screen
+- [Backend](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/backend.md): `<Chat backend>` runs the thread itself (load, page, send, edit, delete, pin, react, realtime events), its `ref` methods, `clearChatCache()` for sign-out
 - [Messages](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/messages.md): the `ChatMessage` schema, every kind and field, what each platform reads
 - [iOS](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/ios.md): pod setup, the SwiftUI host, the Metal dust shader and its resource bundle
 - [Android](https://github.com/dev-mohamedabdelnaby/react-native-chat/blob/main/docs/android.md): Gradle setup, `kotlinVersion`, the Compose host, back-key routing, system bars

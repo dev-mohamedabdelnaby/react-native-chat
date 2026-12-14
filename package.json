@@ -141,6 +141,10 @@
         "ChatScreen": {
           "className": "RNChatScreen"
         }
+      },
+      "modulesProvider": {
+        "ChatCache": "RNChatCache",
+        "ChatColorPicker": "RNChatColorPicker"
       }
     }
   },
@@ -171,6 +175,10 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/example/node_modules",
       "<rootDir>/lib/"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/example/"
     ]
   },
   "commitlint": {

@@ -34,3 +34,28 @@ it('passes the title through and leaves onBack unset when no handler is given', 
   expect(props.title).toBe('Second Number');
   expect(props.onBack).toBeUndefined();
 });
+
+it('hands onSend the parsed message, not the JSON string', async () => {
+  const sent: unknown[] = [];
+  const { getByTestId } = await render(
+    <ChatScreen
+      testID="chat"
+      style={{ flex: 1 }}
+      messages={[]}
+      composer
+      onSend={(m) => sent.push(m)}
+    />
+  );
+  const message = {
+    text: 'hi',
+    replyToId: 'a',
+    attachments: [
+      { kind: 'voice', uri: 'file:///v.m4a', duration: 3, waveform: [0.5] },
+    ],
+  };
+  getByTestId('chat').props.onSend({
+    nativeEvent: { message: JSON.stringify(message) },
+  });
+  expect(sent).toEqual([message]);
+  expect(getByTestId('chat').props.composer).toBe(true);
+});

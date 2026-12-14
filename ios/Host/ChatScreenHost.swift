@@ -19,9 +19,191 @@ import UIKit
   /// `messageIds` is a JSON array: codegen carries only flat scalars.
   @objc public var onDelete: ((String, Bool) -> Void)?
   @objc public var onMenuAction: ((String, String) -> Void)?
+  /// The composer's `OutgoingMessage`, as JSON.
+  @objc public var onSend: ((String) -> Void)?
+  @objc public var onEdit: ((String, String) -> Void)?
+  @objc public var onTyping: ((Bool) -> Void)?
+  @objc public var onAvatarPress: (() -> Void)?
+  @objc public var onCall: (() -> Void)?
+  @objc public var onHeaderAction: ((String) -> Void)?
 
   private let model = ChatScreenModel()
-  private lazy var controller = UIHostingController(rootView: ChatScreenRoot(model: model, host: self))
+  /// The iOS 18 screen's state: the showcase's `ChatModel`, appearance and voice player. `AnyObject`
+  /// because a stored property cannot have an iOS 18 type while the library installs on iOS 16.
+  private var nextState: AnyObject?
+  private lazy var controller = UIHostingController(rootView: makeRoot())
+
+  /// iOS 18+ gets the showcase's screen with the composer; 16–17 keep the original one.
+  private func makeRoot() -> AnyView {
+    if #available(iOS 18, *) {
+      let next = NextScreen()
+      next.model.emit = { [weak self] in self?.handle($0) }
+      self.nextState = next
+      return AnyView(NextChatRoot(host: model, model: next.model, appearance: next.appearance, player: next.player))
+    }
+    return AnyView(ChatScreenRoot(model: model, host: self))
+  }
+
+  @available(iOS 18, *)
+  private func handle(_ event: NextChatEvent) {
+    switch event {
+    case let .send(json): onSend?(json)
+    case let .retry(id): onRetry?(id)
+    case let .delete(ids, forEveryone): delete(ids, forEveryone: forEveryone)
+    case let .react(id, emoji): onReact?(id, emoji)
+    case let .menu(id, action): onMenuAction?(id, action)
+    case let .openMedia(id): onOpenMedia?(id)
+    case let .jumpTo(id): onJumpTo?(id)
+    case let .card(id, actionId): onCardAction?(id, actionId)
+    case .loadMore: onLoadMore?()
+    case let .typing(typing): onTyping?(typing)
+    case .back: onBack?()
+    case .avatarPress: onAvatarPress?()
+    case .call: onCall?()
+    case let .headerAction(id): onHeaderAction?(id)
+    }
+  }
+
+  @available(iOS 18, *)
+  private var nextScreen: NextScreen? { nextState as? NextScreen }
+
+  // MARK: Props read by the iOS 18 screen
+
+  @objc public var loading: Bool {
+    get { model.loading }
+    set { model.loading = newValue }
+  }
+
+  @objc public var hasMore: Bool {
+    get { model.hasMore }
+    set { model.hasMore = newValue }
+  }
+
+  @objc public var callEnabled: Bool {
+    get { model.callEnabled }
+    set { model.callEnabled = newValue }
+  }
+
+  /// A JSON array of `{id, title, icon, destructive}`.
+  @objc public var headerMenuJSON: String = "" {
+    didSet {
+      guard headerMenuJSON != oldValue else { return }
+      model.headerMenu = (headerMenuJSON.data(using: .utf8))
+        .flatMap { try? JSONDecoder().decode([HeaderMenuItem].self, from: $0) } ?? []
+    }
+  }
+
+  /// `'glass' | 'material'`.
+  @objc public var chatStyle: String {
+    get { model.chatStyle }
+    set { model.chatStyle = newValue }
+  }
+
+  /// A wallpaper name: midnight, ocean, sunset, forest, graphite or rose.
+  @objc public var wallpaper: String = "midnight" {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.backgroundPreset = ChatBackgroundPreset(rawValue: wallpaper) ?? .midnight
+    }
+  }
+
+  /// The `'custom'` wallpaper's colour; nil keeps the default.
+  @objc public var wallpaperColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.customBackgroundColor = wallpaperColor.map(Color.init(uiColor:)) ?? Color(red: 0.2, green: 0.1, blue: 0.35)
+      appearance.wallpaperGiven = wallpaperColor != nil
+    }
+  }
+
+  /// nil keeps the default.
+  @objc public var outgoingBubbleColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.outgoingBubbleColor = outgoingBubbleColor.map(Color.init(uiColor:)) ?? ChatAppearance.outgoingBubbleColors[0]
+      appearance.outgoingGiven = outgoingBubbleColor != nil
+    }
+  }
+
+  @objc public var incomingBubbleColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.incomingBubbleColor = incomingBubbleColor.map(Color.init(uiColor:)) ?? ChatAppearance.incomingBubbleColors[0]
+      appearance.incomingGiven = incomingBubbleColor != nil
+    }
+  }
+
+  /// The soft blur behind the composer.
+  @objc public var composerBlur: Bool = true {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.composerBlur = composerBlur
+    }
+  }
+
+  /// nil keeps the built-in violet.
+  @objc public var pinColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.pinColor = pinColor.map(Color.init(uiColor:))
+    }
+  }
+
+  /// nil keeps the contact's colour.
+  @objc public var avatarColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.avatarColor = avatarColor.map(Color.init(uiColor:))
+    }
+  }
+
+  /// nil: by what the text sits on.
+  @objc public var outgoingTextColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.outgoingTextColor = outgoingTextColor.map(Color.init(uiColor:))
+    }
+  }
+
+  /// nil: by what the text sits on.
+  @objc public var incomingTextColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.incomingTextColor = incomingTextColor.map(Color.init(uiColor:))
+    }
+  }
+
+  /// nil: by what the text sits on.
+  @objc public var headerTextColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.headerTextColor = headerTextColor.map(Color.init(uiColor:))
+    }
+  }
+
+  /// nil: by what the text sits on.
+  @objc public var pinTextColor: UIColor? {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.pinTextColor = pinTextColor.map(Color.init(uiColor:))
+    }
+  }
+
+  /// `'photos' | 'videos' | 'photosAndVideos'`.
+  @objc public var galleryFilter: String = "photosAndVideos" {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.galleryFilter = GalleryMediaFilter(rawValue: galleryFilter) ?? .photosAndVideos
+    }
+  }
+
+  /// `'single' | 'multiple'`.
+  @objc public var gallerySelection: String = "multiple" {
+    didSet {
+      guard #available(iOS 18, *), let appearance = nextScreen?.appearance else { return }
+      appearance.gallerySelectionMode = GallerySelectionMode(rawValue: gallerySelection) ?? .multiple
+    }
+  }
 
   /// The `messages` prop: a JSON array of rows. Codegen carries only flat scalars, so the thread
   /// travels as one string and is diffed here by `id`.
@@ -65,6 +247,47 @@ import UIKit
       default: nil
       }
     }
+  }
+
+  /// Draw the composer under the thread. Read by the iOS 18 screen; the iOS 16–17 one has none.
+  @objc public var composer: Bool {
+    get { model.composer }
+    set { model.composer = newValue }
+  }
+
+  @objc public var placeholder: String {
+    get { model.placeholder }
+    set { model.placeholder = newValue }
+  }
+
+  /// The other side is typing.
+  @objc public var typing: Bool {
+    get { model.typing }
+    set { model.typing = newValue }
+  }
+
+  // MARK: The `ref` commands
+
+  @objc public func scrollToBottom(_ animated: Bool) {
+    model.scrollRequest = ScrollRequest(messageId: nil, animated: animated)
+  }
+
+  /// Nothing when the message is not loaded.
+  @objc public func scrollToMessage(_ messageId: String) {
+    guard model.messages.contains(where: { $0.id == messageId }) else { return }
+    model.scrollRequest = ScrollRequest(messageId: messageId, animated: true)
+  }
+
+  @objc public func focusComposer() {
+    model.focusRequest = UUID()
+  }
+
+  @objc public func dismissKeyboard() {
+    window?.endEditing(true)
+  }
+
+  @objc public func setDraft(_ text: String) {
+    model.draft = text
   }
 
   /// `ids` goes over as a JSON array; codegen carries only flat scalars.
@@ -217,6 +440,39 @@ final class ChatScreenModel: ObservableObject {
   /// nil follows the system (and React Native's own direction above this view).
   @Published var direction: LayoutDirection?
   @Published var slowMotion: Double = 1
+  @Published var composer = false
+  @Published var placeholder = "Message"
+  @Published var typing = false
+  @Published var draft = ""
+  /// The last `scrollToBottom` or `scrollToMessage`; a new value each time, so asking twice scrolls twice.
+  @Published var scrollRequest: ScrollRequest?
+  @Published var focusRequest: UUID?
+  // Read by the iOS 18 screen.
+  @Published var loading = false
+  @Published var hasMore = false
+  @Published var callEnabled = false
+  @Published var headerMenu: [HeaderMenuItem] = []
+  @Published var chatStyle = "glass"
+}
+
+/// An option the app puts in the header's ⋯ menu. `icon` is an SF Symbol name.
+struct HeaderMenuItem: Equatable, Decodable {
+  let id: String
+  let title: String
+  let icon: String?
+  let destructive: Bool?
+
+  /// `''` from codegen means none.
+  var symbol: String? { icon?.isEmpty == false ? icon : nil }
+
+  var isDestructive: Bool { destructive ?? false }
+}
+
+/// A scroll asked for from JS: to a message, or (nil) to the end.
+struct ScrollRequest: Equatable {
+  let messageId: String?
+  let animated: Bool
+  let token = UUID()
 }
 
 /// The window styles mounted screens ask for. The latest request wins; when no screen asks any
@@ -299,3 +555,4 @@ extension UITraitOverrides {
     }
   }
 }
+

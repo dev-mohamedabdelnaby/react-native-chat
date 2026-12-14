@@ -1,10 +1,12 @@
 #import "RNChatScreen.h"
 
+#import <React/RCTConversions.h>
 #import <React/RCTMountingTransactionObserving.h>
 
 #import <react/renderer/components/RNChatViewSpec/ComponentDescriptors.h>
 #import <react/renderer/components/RNChatViewSpec/EventEmitters.h>
 #import <react/renderer/components/RNChatViewSpec/Props.h>
+#import <react/renderer/components/RNChatViewSpec/RCTComponentViewHelpers.h>
 
 #if __has_include(<ReactNativeChat/ReactNativeChat-Swift.h>)
 #import <ReactNativeChat/ReactNativeChat-Swift.h>
@@ -19,7 +21,7 @@ static NSString *RNChatScreenString(const std::string &value)
   return [NSString stringWithUTF8String:value.c_str()];
 }
 
-@interface RNChatScreen () <RCTMountingTransactionObserving>
+@interface RNChatScreen () <RCTMountingTransactionObserving, RCTChatScreenViewProtocol>
 @end
 
 @implementation RNChatScreen {
@@ -91,6 +93,30 @@ static NSString *RNChatScreenString(const std::string &value)
       RNChatScreenEmitter(emitter)
       emitter->onDelete({.messageIds = messageIds.UTF8String, .forEveryone = (bool)forEveryone});
     };
+    _host.onSend = ^(NSString *message) {
+      RNChatScreenEmitter(emitter)
+      emitter->onSend({.message = message.UTF8String});
+    };
+    _host.onEdit = ^(NSString *messageId, NSString *text) {
+      RNChatScreenEmitter(emitter)
+      emitter->onEdit({.messageId = messageId.UTF8String, .text = text.UTF8String});
+    };
+    _host.onTyping = ^(BOOL typing) {
+      RNChatScreenEmitter(emitter)
+      emitter->onTyping({.typing = (bool)typing});
+    };
+    _host.onAvatarPress = ^{
+      RNChatScreenEmitter(emitter)
+      emitter->onAvatarPress(ChatScreenEventEmitter::OnAvatarPress{});
+    };
+    _host.onCall = ^{
+      RNChatScreenEmitter(emitter)
+      emitter->onCall(ChatScreenEventEmitter::OnCall{});
+    };
+    _host.onHeaderAction = ^(NSString *actionId) {
+      RNChatScreenEmitter(emitter)
+      emitter->onHeaderAction({.actionId = actionId.UTF8String});
+    };
 #undef RNChatScreenEmitter
     [self addSubview:_host];
   }
@@ -108,6 +134,39 @@ static NSString *RNChatScreenString(const std::string &value)
   _host.appearance = RNChatScreenString(p.appearance);
   _host.layoutDirection = RNChatScreenString(p.layoutDirection);
   _host.slowMotion = p.slowMotion;
+  _host.composer = p.composer;
+  _host.placeholder = RNChatScreenString(p.placeholder);
+  _host.typing = p.typing;
+  _host.loading = p.loading;
+  _host.hasMore = p.hasMore;
+  _host.callEnabled = p.callEnabled;
+  _host.chatStyle = RNChatScreenString(p.chatStyle);
+  _host.wallpaper = RNChatScreenString(p.wallpaper);
+  _host.wallpaperColor = RCTUIColorFromSharedColor(p.wallpaperColor);
+  _host.composerBlur = p.composerBlur;
+  _host.outgoingBubbleColor = RCTUIColorFromSharedColor(p.outgoingBubbleColor);
+  _host.incomingBubbleColor = RCTUIColorFromSharedColor(p.incomingBubbleColor);
+  _host.pinColor = RCTUIColorFromSharedColor(p.pinColor);
+  _host.avatarColor = RCTUIColorFromSharedColor(p.avatarColor);
+  _host.outgoingTextColor = RCTUIColorFromSharedColor(p.outgoingTextColor);
+  _host.incomingTextColor = RCTUIColorFromSharedColor(p.incomingTextColor);
+  _host.headerTextColor = RCTUIColorFromSharedColor(p.headerTextColor);
+  _host.pinTextColor = RCTUIColorFromSharedColor(p.pinTextColor);
+  _host.galleryFilter = RNChatScreenString(p.galleryFilter);
+  _host.gallerySelection = RNChatScreenString(p.gallerySelection);
+
+  // The menu goes over as JSON, like the thread: the Swift side takes plain values.
+  NSMutableArray *menu = [NSMutableArray new];
+  for (const auto &item : p.headerMenu) {
+    [menu addObject:@{
+      @"id" : RNChatScreenString(item.id),
+      @"title" : RNChatScreenString(item.title),
+      @"icon" : RNChatScreenString(item.icon),
+      @"destructive" : @(item.destructive),
+    }];
+  }
+  NSData *menuData = [NSJSONSerialization dataWithJSONObject:menu options:0 error:nil];
+  _host.headerMenuJSON = menuData ? [[NSString alloc] initWithData:menuData encoding:NSUTF8StringEncoding] : @"";
 
   [super updateProps:props oldProps:oldProps];
 }
@@ -129,6 +188,38 @@ static NSString *RNChatScreenString(const std::string &value)
                withSurfaceTelemetry:(const SurfaceTelemetry &)surfaceTelemetry
 {
   [_host attachToViewController];
+}
+
+#pragma mark - The `ref` commands
+
+- (void)handleCommand:(const NSString *)commandName args:(const NSArray *)args
+{
+  RCTChatScreenHandleCommand(self, commandName, args);
+}
+
+- (void)scrollToBottom:(BOOL)animated
+{
+  [_host scrollToBottom:animated];
+}
+
+- (void)scrollToMessage:(NSString *)messageId
+{
+  [_host scrollToMessage:messageId];
+}
+
+- (void)focusComposer
+{
+  [_host focusComposer];
+}
+
+- (void)dismissKeyboard
+{
+  [_host dismissKeyboard];
+}
+
+- (void)setDraft:(NSString *)text
+{
+  [_host setDraft:text];
 }
 
 - (void)invalidate

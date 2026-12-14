@@ -55,6 +55,8 @@ struct ChatMessage: Identifiable, Equatable {
   let senderLabel: String?
   let receipt: Receipt?
   let edited: Bool
+  /// Shown in the pinned banner. Read by the iOS 18 screen.
+  let pinned: Bool
   /// Upload or download progress, 0...1; nil when the message is settled.
   let progress: Double?
   let replyTo: ReplyRef?
@@ -87,7 +89,7 @@ struct ChatMessage: Identifiable, Equatable {
 
 extension ChatMessage: Decodable {
   private enum Key: String, CodingKey {
-    case id, at, kind, mine, senderLabel, receipt, edited, progress, replyTo, reactions
+    case id, at, kind, mine, senderLabel, receipt, edited, pinned, progress, replyTo, reactions
     case text, label, uri, width, height, caption, poster, duration, items
     case waveform, played, name, size, mime, title, icon, lines, actions, tone
   }
@@ -100,6 +102,7 @@ extension ChatMessage: Decodable {
     senderLabel = try c.decodeIfPresent(String.self, forKey: .senderLabel)
     receipt = try? c.decodeIfPresent(Receipt.self, forKey: .receipt)
     edited = try c.decodeIfPresent(Bool.self, forKey: .edited) ?? false
+    pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
     progress = try c.decodeIfPresent(Double.self, forKey: .progress)
     replyTo = try? c.decodeIfPresent(ReplyRef.self, forKey: .replyTo)
     reactions = (try? c.decodeIfPresent([Reaction].self, forKey: .reactions)) as? [Reaction] ?? []

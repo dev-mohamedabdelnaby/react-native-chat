@@ -32,6 +32,12 @@ explain a prop or event to the user, use `USAGE.md` next to it.
 
 ## Use
 
+If the app has a backend to pass rather than a thread to keep, render
+`<Chat style={{ flex: 1 }} title={name} backend={backend} />` instead and stop here: it loads,
+pages, sends and stores by itself. Read `docs/backend.md`; call `clearChatCache()` at sign-out.
+
+Otherwise:
+
 1. Hold the thread in state: `const [messages, setMessages] = useState<ChatMessage[]>([])`.
 2. Render it with a sizing style:
 
@@ -64,10 +70,12 @@ explain a prop or event to the user, use `USAGE.md` next to it.
 - `onDelete` fires **after** the dissolve animation. The rows stay until the app drops the ids.
   Without the handler, deleted messages never leave the thread.
 - The library reports, it never acts: `copy`, `save`, `pin`, `forward` and reactions are all the
-  app's to perform. There is no composer and no media viewer either.
+  app's to perform. One exception: on iOS 18+ Copy puts the text on the pasteboard itself. The optional composer (`composer`, Android and iOS 18+) only reports through
+  `onSend` / `onTyping`; uploading is the app's job. On iOS it needs the camera, microphone and
+  photo usage strings in `Info.plist`.
 - `slowMotion` (1…20) is a development aid for watching the delete animation. Never ship above 1.
-- `width` / `height` on an `image` or `AlbumItem` are read on iOS only. `senderId` and `pinned` are read by
-  neither platform.
+- `width` / `height` on an `image` or `AlbumItem` are read on iOS only. `pinned` draws the pin bar
+  (Android, iOS 18+). `senderId` is read by neither platform.
 - `replyTo.preview` is supplied by the app; the library never looks the original up.
 - `day.label`, `system.text`, `deleted.text`, `subtitle` and every card string are the app's to
   localise. The library formats no dates.

@@ -24,7 +24,13 @@ ext.ReactNativeChat = [
   navigationEventVersion: "1.0.0",
   lifecycleVersion: "2.11.0",
   // Loads and caches bubble images; writing one by hand is far more code than it buys.
-  coilVersion: "3.4.0"
+  coilVersion: "3.4.0",
+  // Voice-note playback.
+  media3Version: "1.9.1",
+  // The attachment sheet's live camera tile.
+  cameraxVersion: "1.6.0",
+  // The glass engine draws its SF Symbol icons from SVG.
+  androidSvgVersion: "1.4"
 ]
 
 ext.getExtOrDefault = { prop ->
@@ -58,8 +64,20 @@ android {
     compose true
   }
 
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
   testOptions {
     unitTests.includeAndroidResources = true
+  }
+}
+
+// The glass engine's backdrop code uses context parameters.
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+  compilerOptions {
+    freeCompilerArgs.add("-Xcontext-parameters")
   }
 }
 
@@ -78,6 +96,14 @@ dependencies {
   implementation "androidx.lifecycle:lifecycle-runtime-ktx:${getExtOrDefault("lifecycleVersion")}"
   implementation "io.coil-kt.coil3:coil-compose:${getExtOrDefault("coilVersion")}"
   implementation "io.coil-kt.coil3:coil-network-okhttp:${getExtOrDefault("coilVersion")}"
+  implementation "androidx.compose.ui:ui-tooling-preview"
+  implementation "androidx.lifecycle:lifecycle-process:${getExtOrDefault("lifecycleVersion")}"
+  implementation "androidx.lifecycle:lifecycle-runtime-compose:${getExtOrDefault("lifecycleVersion")}"
+  implementation "androidx.media3:media3-exoplayer:${getExtOrDefault("media3Version")}"
+  implementation "androidx.camera:camera-camera2:${getExtOrDefault("cameraxVersion")}"
+  implementation "androidx.camera:camera-lifecycle:${getExtOrDefault("cameraxVersion")}"
+  implementation "androidx.camera:camera-view:${getExtOrDefault("cameraxVersion")}"
+  implementation "com.caverock:androidsvg-aar:${getExtOrDefault("androidSvgVersion")}"
 
   testImplementation "junit:junit:4.13.2"
   // The real org.json: android.jar's is a stub in unit tests.

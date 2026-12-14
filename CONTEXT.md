@@ -32,14 +32,35 @@ can live inside it. The app supplies data and receives events; the library chang
 
 ```ts
 import {
-  ChatScreen,
+  Chat, // the thread kept for you, against a ChatBackend (src/Chat.tsx)
+  ChatScreen, // the thread you keep (src/ChatScreen.tsx)
+  createMockBackend, // in-memory backend for demos and tests (src/mockBackend.ts)
+  clearChatCache, // sign-out: deletes what the screens saved (src/cache.ts → ChatCache TurboModule)
+  pickColor, // the system colour picker, for a settings screen (src/colorPicker.ts → ChatColorPicker TurboModule)
+  type ChatProps,
+  type ChatHandle, // <Chat>'s ref: data methods + the native commands
   type ChatScreenProps,
+  type ChatScreenHandle, // <ChatScreen>'s ref: scrollToBottom, scrollToMessage, focusComposer, dismissKeyboard, setDraft
+  type ChatBackend,
+  type ChatBackendEvent,
+  type ChatPage,
+  type ChatOperation,
+  type MockBackendOptions,
   type MenuAction,
   type ChatMessage,
   type AlbumItem,
   type Receipt,
+  type OutgoingMessage,
+  type OutgoingAttachment,
 } from '@native-dev-kit/react-native-chat';
 ```
+
+`<Chat>` is JS only: its bookkeeping (optimistic rows, paging, rollback) is the pure reducer in
+`src/chatState.ts`, and it renders `ChatScreen`. A backend holds functions, which cannot cross to
+native, so the native screens never see it. The `ref` commands are codegen `Commands` in
+`src/ChatScreenNativeComponent.ts`: Android routes them through `ChatScreenManager` to a
+`Flow<ChatCommand>` the Compose screen collects; iOS through `RNChatScreen.mm`'s
+`handleCommand` to `ChatScreenHost`. See [docs/backend.md](docs/backend.md).
 
 `ReplyRef`, `Reaction`, `CardAction` and `ChatMessageKind` exist in `src/messages.ts` but are
 **not exported** from the entry point.
@@ -159,9 +180,9 @@ iOS does not — on iOS the inset comes from a `SafeAreaView`, `useSafeAreaInset
 
 ## 9. What the library does NOT do
 
-No composer or input bar. No full-screen media viewer. No clipboard write, no file download — the
-menu reports, your app performs. No reaction bookkeeping. No date formatting (`day.label` is your
-string). No lookup of a `replyTo` original (you supply the `preview`). No network of any kind
+No full-screen media viewer. No clipboard write, no file download — the
+menu reports, your app performs. `ChatScreen` does no reaction bookkeeping, no date formatting (`day.label` is your string) and
+no lookup of a `replyTo` original (you supply the `preview`); `<Chat>` does all three. No network of any kind
 beyond loading the image URIs you pass.
 
 ## 10. Never do
@@ -191,6 +212,7 @@ Judge performance and the iOS shader on Release builds only.
 | [README.md](README.md) | the overview, props and events at a glance |
 | [USAGE.md](USAGE.md) | the whole API with working examples |
 | [docs/getting-started.md](docs/getting-started.md) | install and platform setup |
+| [docs/backend.md](docs/backend.md) | `<Chat>`, the backend, the `ref` methods, `clearChatCache()` |
 | [docs/messages.md](docs/messages.md) | the message schema, field by field |
 | [docs/ios.md](docs/ios.md) / [docs/android.md](docs/android.md) | per-platform setup and internals |
 | [docs/react-navigation.md](docs/react-navigation.md) | putting the screen in a stack |

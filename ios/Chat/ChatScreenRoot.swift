@@ -56,7 +56,8 @@ struct ChatScreenRoot: View {
           selected: selected,
           selecting: selecting,
           onAction: handle,
-          onSnapshot: collect)
+          onSnapshot: collect,
+          scrollRequest: model.scrollRequest)
         .background(
           GeometryReader { geometry in
             Color.clear

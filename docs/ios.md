@@ -8,6 +8,20 @@
 - Swift 5 mode. The pod sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and
   `SWIFT_APPROACHABLE_CONCURRENCY = YES` on itself.
 
+## Usage strings
+
+The composer (iOS 18+) asks for the camera, the microphone and the photo library. iOS ends the app
+the moment it asks without a reason in `Info.plist`, so add all three:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Take photos to send in the chat.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>Record voice messages.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Send photos and videos from your library.</string>
+```
+
 ## Installing
 
 ```sh

@@ -35,6 +35,8 @@ internal data class AlbumItem(
   val uri: String,
   val isVideo: Boolean,
   val duration: Double?,
+  /** Width over height, from the item's `width` and `height` when both are given. */
+  val aspect: Float? = null,
 )
 
 internal data class CardAction(val id: String, val label: String, val style: ActionStyle)
@@ -60,13 +62,15 @@ internal data class ChatMessage(
   val replyTo: ReplyRef?,
   val reactions: List<Reaction>,
   val payload: Payload,
+  /** Shown in the floating pin bar. */
+  val pinned: Boolean = false,
 ) {
   /** A row that is its own separator rather than a bubble. */
   val isSeparator: Boolean get() = payload is Payload.Day || payload is Payload.System
 
   sealed interface Payload {
     data class Text(val text: String) : Payload
-    data class Image(val uri: String, val caption: String?) : Payload
+    data class Image(val uri: String, val caption: String?, val aspect: Float? = null) : Payload
     data class Video(val uri: String, val poster: String?, val duration: Double, val caption: String?) : Payload
     data class Album(val items: List<AlbumItem>, val caption: String?) : Payload
     data class Voice(val uri: String, val duration: Double, val waveform: List<Double>, val played: Boolean) : Payload
@@ -115,18 +119,19 @@ internal data class ChatMessage(
           Reaction(emoji, it.optInt("count", 1), it.optBoolean("mine", false))
         },
         payload = payload,
+        pinned = o.optBoolean("pinned", false),
       )
     }
 
     private fun payload(o: JSONObject): Payload? = when (o.optString("kind")) {
       "text" -> Payload.Text(o.optString("text"))
-      "image" -> o.uri()?.let { Payload.Image(it, o.caption()) }
+      "image" -> o.uri()?.let { Payload.Image(it, o.caption(), o.aspect()) }
       "video" -> o.uri()?.let {
         Payload.Video(it, o.optString("poster").takeIf { v -> v.isNotEmpty() }, o.optDouble("duration", 0.0), o.caption())
       }
       "album" -> o.optJSONArray("items").objects().mapNotNull { item ->
         item.optString("uri").takeIf { it.isNotEmpty() }?.let {
-          AlbumItem(it, item.optString("kind") == "video", item.optDouble("duration").takeIf { d -> !d.isNaN() })
+          AlbumItem(it, item.optString("kind") == "video", item.optDouble("duration").takeIf { d -> !d.isNaN() }, item.aspect())
         }
       }.takeIf { it.isNotEmpty() }?.let { Payload.Album(it, o.caption()) }
       "voice" -> o.uri()?.let {
@@ -166,6 +171,11 @@ internal data class ChatMessage(
     }
 
     private fun JSONObject.uri(): String? = optString("uri").takeIf { it.isNotEmpty() }
+    private fun JSONObject.aspect(): Float? {
+      val w = optDouble("width")
+      val h = optDouble("height")
+      return if (w > 0 && h > 0) (w / h).toFloat() else null
+    }
     private fun JSONObject.caption(): String? = optString("caption").takeIf { it.isNotEmpty() }
     private fun JSONArray?.objects(): List<JSONObject> =
       if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
